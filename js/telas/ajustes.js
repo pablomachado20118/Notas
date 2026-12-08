@@ -1,0 +1,259 @@
+/*
+  ajustes.js — cadastrar itens do checklist, escolher a hora em que o dia
+  vira e fazer backup (exportar/importar).
+*/
+import { el, preencher, icone, ICONES, avisar } from '../ui.js';
+import { listarItens, guardarItem, novoId, pegarConfig, guardarConfig } from '../db.js';
+import { hoje, definirHoraVirada, obterHoraVirada } from '../datas.js';
+import {
+  exportarBaixando, exportarCompartilhando, podeCompartilhar, lerArquivoDeBackup, aplicarBackup,
+} from '../backup.js';
+
+const VERSAO_APP = '1.0';
+
+// "há 3 dias (07/12/2026)"
+function descreverData(iso) {
+  const data = new Date(iso);
+  const dias = Math.floor((Date.now() - data.getTime()) / 86400000);
+  const quando = dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`;
+  return `${quando} (${data.toLocaleDateString('pt-BR')})`;
+}
+
+export async function criarAjustes() {
+  const raiz = el('div');
+
+  // ================= Itens do checklist =================
+  const secaoItens = el('section', { class: 'secao-ajustes' });
+
+  async function desenharItens() {
+    const todos = await listarItens();
+    const ativos = todos.filter(item => !item.arquivadoEm);
+    const arquivados = todos.filter(item => item.arquivadoEm);
+
+    // Troca a posição de um item com o vizinho (para cima = -1, para baixo = +1)
+    async function mover(indice, direcao) {
+      const novaOrdem = [...ativos];
+      [novaOrdem[indice], novaOrdem[indice + direcao]] = [novaOrdem[indice + direcao], novaOrdem[indice]];
+      await Promise.all(novaOrdem.map((item, posicao) => guardarItem({ ...item, ordem: posicao })));
+      await desenharItens();
+    }
+
+    async function arquivar(item) {
+      const ok = confirm(`Arquivar "${item.nome}"?\n\nEle sai do checklist a partir de hoje, mas tudo o que você já marcou continua no histórico. Dá para restaurar depois.`);
+      if (!ok) return;
+      await guardarItem({ ...item, arquivadoEm: hoje() });
+      avisar('Item arquivado');
+      await desenharItens();
+    }
+
+    async function restaurar(item) {
+      const maiorOrdem = Math.max(-1, ...todos.map(i => i.ordem));
+      await guardarItem({ ...item, arquivadoEm: null, ordem: maiorOrdem + 1 });
+      avisar('Item restaurado');
+      await desenharItens();
+    }
+
+    const descricao = item => item.tipo === 'contador' ? `Contador · meta ${item.meta}` : 'Marcar como feito';
+
+    const linhasAtivas = ativos.map((item, indice) => el('div', { class: 'linha-ajuste' },
+      el('span', { class: 'item-nome' }, item.nome, el('small', {}, descricao(item))),
+      el('button', { class: 'botao-icone', 'aria-label': 'Mover para cima', disabled: indice === 0, onclick: () => mover(indice, -1) }, icone(...ICONES.cima)),
+      el('button', { class: 'botao-icone', 'aria-label': 'Mover para baixo', disabled: indice === ativos.length - 1, onclick: () => mover(indice, 1) }, icone(...ICONES.baixo)),
+      el('button', { class: 'botao-icone', 'aria-label': 'Editar', onclick: () => abrirJanelaItem(item, todos, desenharItens) }, icone(...ICONES.editar)),
+      el('button', { class: 'botao-icone', 'aria-label': 'Arquivar', onclick: () => arquivar(item) }, icone(...ICONES.arquivar)),
+    ));
+
+    preencher(secaoItens,
+      el('h2', {}, 'Itens do checklist'),
+      ativos.length === 0 && el('p', { class: 'dica' }, 'Nenhum item ainda. Toque em "Novo item" para começar — por exemplo "Meditar" ou "Beber água" (com contador 0/3).'),
+      el('div', { class: 'lista-ajustes' }, linhasAtivas),
+      el('button', { class: 'botao largo', onclick: () => abrirJanelaItem(null, todos, desenharItens) }, '+ Novo item'),
+      arquivados.length > 0 && el('details', { class: 'arquivados' },
+        el('summary', {}, `Itens arquivados (${arquivados.length})`),
+        el('div', { class: 'lista-ajustes' }, arquivados.map(item => el('div', { class: 'linha-ajuste' },
+          el('span', { class: 'item-nome' }, item.nome, el('small', {}, descricao(item))),
+          el('button', { class: 'botao-icone', 'aria-label': 'Restaurar', onclick: () => restaurar(item) }, icone(...ICONES.restaurar)),
+        ))),
+      ),
+    );
+  }
+
+  // ================= Hora em que o dia vira =================
+  const seletorHora = el('select', {
+    onchange: async () => {
+      const hora = Number(seletorHora.value);
+      definirHoraVirada(hora);
+      await guardarConfig('horaVirada', hora);
+      avisar(hora === 0 ? 'O dia agora vira à meia-noite' : `O dia agora vira às ${hora}h`);
+    },
+  }, [0, 1, 2, 3, 4, 5, 6].map(hora =>
+    el('option', { value: String(hora), selected: hora === obterHoraVirada() }, hora === 0 ? 'Meia-noite' : `${hora}h da manhã`),
+  ));
+
+  const secaoDia = el('section', { class: 'secao-ajustes' },
+    el('h2', {}, 'Quando o dia vira'),
+    el('div', { class: 'cartao' },
+      el('label', { class: 'campo' }, el('span', {}, 'Um novo dia começa às'), seletorHora),
+      el('p', { class: 'dica' }, 'Se você escreve depois da meia-noite, o texto ainda conta para o dia anterior até essa hora.'),
+    ),
+  );
+
+  // ================= Backup =================
+  const infoBackup = el('p', { class: 'info-backup' });
+  const infoArmazenamento = el('p', { class: 'dica' });
+
+  async function atualizarInfoBackup() {
+    const ultimo = await pegarConfig('ultimoBackup', null);
+    infoBackup.textContent = ultimo
+      ? `Último backup: ${descreverData(ultimo)}`
+      : 'Você ainda não fez nenhum backup.';
+  }
+
+  async function atualizarInfoArmazenamento() {
+    if (!navigator.storage || !navigator.storage.persisted) return;
+    const protegido = await navigator.storage.persisted();
+    infoArmazenamento.textContent = protegido
+      ? '🔒 Armazenamento protegido: o Android não apaga seus dados sozinho.'
+      : 'Armazenamento ainda não protegido. Instalar o app na tela inicial costuma resolver. Faça backups!';
+  }
+
+  async function baixar() {
+    try {
+      const nome = await exportarBaixando();
+      avisar(`Backup salvo: ${nome}`);
+      await atualizarInfoBackup();
+    } catch (erro) {
+      console.error(erro);
+      avisar('Não foi possível exportar.');
+    }
+  }
+
+  async function compartilhar() {
+    try {
+      await exportarCompartilhando();
+      avisar('Backup enviado');
+      await atualizarInfoBackup();
+    } catch (erro) {
+      // AbortError = você fechou o menu de compartilhar sem escolher; não é erro
+      if (erro.name !== 'AbortError') {
+        console.error(erro);
+        avisar('Não foi possível compartilhar.');
+      }
+    }
+  }
+
+  // Campo de arquivo escondido: o botão "Importar" abre a escolha de arquivo
+  const escolherArquivo = el('input', { type: 'file', accept: '.json,application/json', hidden: true });
+  escolherArquivo.addEventListener('change', async () => {
+    const arquivo = escolherArquivo.files[0];
+    escolherArquivo.value = ''; // permite escolher o mesmo arquivo de novo
+    if (!arquivo) return;
+    try {
+      const { dados, resumo } = await lerArquivoDeBackup(arquivo);
+      const quando = resumo.exportadoEm ? new Date(resumo.exportadoEm).toLocaleString('pt-BR') : 'data desconhecida';
+      const ok = confirm(
+        `Importar este backup?\n\n` +
+        `• Feito em: ${quando}\n• ${resumo.dias} dia(s) registrados\n• ${resumo.itens} item(ns) de checklist\n\n` +
+        `ATENÇÃO: isso SUBSTITUI todos os dados atuais deste aparelho. ` +
+        `Se estiver em dúvida, cancele e exporte um backup antes.`,
+      );
+      if (!ok) return;
+      await aplicarBackup(dados);
+      avisar('Backup importado! Recarregando…');
+      setTimeout(() => location.reload(), 1200); // recarrega para usar os dados novos
+    } catch (erro) {
+      console.error(erro);
+      alert(`Não foi possível importar.\n\n${erro.message}`);
+    }
+  });
+
+  const secaoBackup = el('section', { class: 'secao-ajustes' },
+    el('h2', {}, 'Backup'),
+    el('div', { class: 'cartao' },
+      infoBackup,
+      el('div', { class: 'botoes-linha' },
+        el('button', { class: 'botao', onclick: baixar }, 'Exportar'),
+        el('button', { class: 'botao secundario', onclick: () => escolherArquivo.click() }, 'Importar'),
+      ),
+      podeCompartilhar() && el('button', { class: 'botao secundario largo', style: 'margin-top:10px', onclick: compartilhar }, 'Enviar backup para… (Drive, e-mail)'),
+      escolherArquivo,
+      infoArmazenamento,
+    ),
+  );
+
+  const secaoSobre = el('section', { class: 'secao-ajustes' },
+    el('h2', {}, 'Sobre'),
+    el('p', { class: 'dica' }, `Meu Diário · versão ${VERSAO_APP}. Seus dados ficam só neste aparelho, nunca vão para a internet.`),
+  );
+
+  await Promise.all([desenharItens(), atualizarInfoBackup(), atualizarInfoArmazenamento()]);
+  raiz.append(secaoItens, secaoDia, secaoBackup, secaoSobre);
+  return raiz;
+}
+
+// ================= Janela para criar/editar um item =================
+function abrirJanelaItem(item, todos, aoSalvar) {
+  const ehNovo = !item;
+
+  const nome = el('input', { type: 'text', value: item?.nome || '', placeholder: 'Ex.: Beber água', maxLength: 60, required: true, autocomplete: 'off' });
+  const tipoSimples = el('input', { type: 'radio', name: 'tipo', value: 'simples', checked: !item || item.tipo !== 'contador' });
+  const tipoContador = el('input', { type: 'radio', name: 'tipo', value: 'contador', checked: item?.tipo === 'contador' });
+  const meta = el('input', { type: 'number', min: '1', max: '99', value: String(item?.tipo === 'contador' ? item.meta : 3), inputMode: 'numeric' });
+  const campoMeta = el('label', { class: 'campo' }, el('span', {}, 'Quantas vezes por dia?'), meta);
+
+  const mostrarOuEsconderMeta = () => { campoMeta.hidden = !tipoContador.checked; };
+  tipoSimples.addEventListener('change', mostrarOuEsconderMeta);
+  tipoContador.addEventListener('change', mostrarOuEsconderMeta);
+  mostrarOuEsconderMeta();
+
+  const janela = el('dialog');
+  const formulario = el('form', {
+    onsubmit: async evento => {
+      evento.preventDefault();
+      const texto = nome.value.trim();
+      if (!texto) { nome.focus(); return; }
+      const ehContador = tipoContador.checked;
+      const valorMeta = Math.min(99, Math.max(1, parseInt(meta.value, 10) || 1));
+
+      if (ehNovo) {
+        const maiorOrdem = Math.max(-1, ...todos.map(i => i.ordem));
+        await guardarItem({
+          id: novoId(),
+          nome: texto,
+          tipo: ehContador ? 'contador' : 'simples',
+          meta: ehContador ? valorMeta : 1,
+          ordem: maiorOrdem + 1,
+          criadoEm: hoje(),
+          arquivadoEm: null,
+        });
+        avisar('Item criado');
+      } else {
+        await guardarItem({ ...item, nome: texto, tipo: ehContador ? 'contador' : 'simples', meta: ehContador ? valorMeta : 1 });
+        avisar('Item atualizado');
+      }
+      janela.close();
+      await aoSalvar();
+    },
+  },
+    el('h2', {}, ehNovo ? 'Novo item' : 'Editar item'),
+    el('label', { class: 'campo' }, el('span', {}, 'Nome'), nome),
+    el('div', { class: 'campo' },
+      el('span', {}, 'Tipo'),
+      el('div', { class: 'opcoes-tipo' },
+        el('label', {}, tipoSimples, 'Marcar'),
+        el('label', {}, tipoContador, 'Contador'),
+      ),
+    ),
+    campoMeta,
+    el('div', { class: 'dialog-botoes' },
+      el('button', { type: 'button', class: 'botao secundario', onclick: () => janela.close() }, 'Cancelar'),
+      el('button', { type: 'submit', class: 'botao' }, 'Salvar'),
+    ),
+  );
+
+  janela.append(formulario);
+  janela.addEventListener('close', () => janela.remove());
+  document.body.append(janela);
+  janela.showModal();
+  if (ehNovo) nome.focus();
+}

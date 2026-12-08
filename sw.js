@@ -1,0 +1,86 @@
+/*
+  sw.js — o "service worker": um script que o navegador roda por trás do app.
+
+  Na primeira visita, ele guarda uma cópia de todos os arquivos do app
+  (o "cache"). Depois, quando você abre o app, os arquivos vêm dessa
+  cópia, então ele abre mesmo sem internet.
+
+  IMPORTANTE: quando você alterar qualquer arquivo do app e publicar,
+  aumente o número em VERSAO (ex.: 'v1' → 'v2'). Assim o celular percebe
+  que há uma versão nova, baixa os arquivos de novo e apaga a cópia antiga.
+  (A nova versão aparece na próxima vez que você abrir o app.)
+
+  Obs.: seus textos NÃO ficam aqui; eles ficam no IndexedDB.
+*/
+const VERSAO = 'v1';
+const NOME_CACHE = `meu-diario-${VERSAO}`;
+
+const ARQUIVOS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './css/estilo.css',
+  './js/app.js',
+  './js/datas.js',
+  './js/db.js',
+  './js/ui.js',
+  './js/backup.js',
+  './js/telas/texto.js',
+  './js/telas/checklist.js',
+  './js/telas/historico.js',
+  './js/telas/ajustes.js',
+  './icones/icone.svg',
+  './icones/icone-192.png',
+  './icones/icone-512.png',
+];
+
+// No PC (localhost) buscamos sempre a versão mais nova dos arquivos,
+// para você ver suas alterações na hora enquanto desenvolve.
+const DESENVOLVENDO = ['localhost', '127.0.0.1'].includes(self.location.hostname);
+
+// 1. Instalação: guarda todos os arquivos no cache
+self.addEventListener('install', evento => {
+  evento.waitUntil(
+    caches.open(NOME_CACHE)
+      .then(cache => cache.addAll(ARQUIVOS))
+      .then(() => self.skipWaiting()), // ativa a versão nova sem esperar
+  );
+});
+
+// 2. Ativação: apaga caches de versões antigas
+self.addEventListener('activate', evento => {
+  evento.waitUntil(
+    caches.keys()
+      .then(nomes => Promise.all(
+        nomes.filter(nome => nome.startsWith('meu-diario-') && nome !== NOME_CACHE)
+          .map(nome => caches.delete(nome)),
+      ))
+      .then(() => self.clients.claim()),
+  );
+});
+
+// 3. Cada vez que o app pede um arquivo
+self.addEventListener('fetch', evento => {
+  const pedido = evento.request;
+  if (pedido.method !== 'GET' || new URL(pedido.url).origin !== self.location.origin) return;
+
+  if (DESENVOLVENDO) {
+    // Internet primeiro; se falhar, usa o cache
+    evento.respondWith(
+      fetch(pedido)
+        .then(resposta => {
+          const copia = resposta.clone();
+          caches.open(NOME_CACHE).then(cache => cache.put(pedido, copia));
+          return resposta;
+        })
+        .catch(() => caches.match(pedido, { ignoreSearch: true })),
+    );
+    return;
+  }
+
+  // No celular: cache primeiro (rápido e offline); se não tiver, busca na internet
+  evento.respondWith(
+    caches.match(pedido, { ignoreSearch: true })
+      .then(resposta => resposta || fetch(pedido)),
+  );
+});

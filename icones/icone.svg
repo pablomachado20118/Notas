@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Ícone do app: lua crescente e estrela sobre fundo roxo -->
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7d6de3"/>
+      <stop offset="1" stop-color="#4b3ba8"/>
+    </linearGradient>
+    <mask id="recorte">
+      <rect width="512" height="512" fill="#fff"/>
+      <circle cx="304" cy="212" r="112" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" fill="url(#fundo)"/>
+  <circle cx="238" cy="270" r="128" fill="#fff6df" mask="url(#recorte)"/>
+  <path d="M338 146 L350 178 L382 190 L350 202 L338 234 L326 202 L294 190 L326 178 Z" fill="#fff6df"/>
+  <circle cx="392" cy="262" r="9" fill="#fff6df" opacity=".85"/>
+</svg>

@@ -1,0 +1,155 @@
+# Meu Diário
+
+Diário pessoal para o celular (PWA): sonho da manhã, checklist diário e "meu dia" à noite,
+com histórico em calendário e backup em arquivo JSON. Funciona offline e guarda tudo
+**só no aparelho** (IndexedDB).
+
+---
+
+## 1. Testar no computador
+
+Abra um terminal (PowerShell) **dentro da pasta do projeto** e rode:
+
+```powershell
+python -m http.server 8321
+```
+
+Depois abra no navegador: <http://localhost:8321>
+
+> Por que precisa de um "servidor"? Abrir o `index.html` com dois cliques não funciona,
+> porque o navegador bloqueia algumas funções (módulos JavaScript e service worker)
+> em arquivos abertos direto do disco.
+
+Dica: no Chrome, aperte `F12` e clique no ícone de celular (📱) para ver o app em
+tamanho de celular. Para parar o servidor, aperte `Ctrl + C` no terminal.
+
+---
+
+## 2. Colocar no celular (GitHub Pages — grátis)
+
+O Android só instala o app e ativa o modo offline se ele estiver num endereço **https**.
+O GitHub Pages hospeda os *arquivos do app* de graça. **Seus textos nunca vão para lá** —
+eles ficam só no celular.
+
+### Privacidade (leia antes de publicar)
+
+- No plano grátis, o GitHub Pages exige repositório **público**. Quem abrir o site
+  também consegue ver o código (isso vale para qualquer site). Seus **textos** nunca
+  vão para lá — ficam só no celular.
+- **Use um nome discreto** para o repositório (ex.: `notas`), porque ele aparece no endereço.
+- **Esconda seu e-mail nos commits**: no GitHub, *Settings → Emails* → marque
+  *Keep my email addresses private* e copie o e-mail `...@users.noreply.github.com`.
+  Na pasta do projeto, antes do primeiro commit:
+  `git config user.email "SEU-NUMERO+usuario@users.noreply.github.com"`
+- O `index.html` tem `<meta name="robots" content="noindex">`, que pede ao Google
+  para não mostrar o app nas pesquisas.
+- O arquivo vazio `.nojekyll` impede o GitHub de transformar este LEIAME numa página
+  do site. **Não apague.**
+
+### Uma vez só
+
+1. Crie uma conta em <https://github.com> (se ainda não tiver).
+2. Clique em **New repository** (botão verde / "+" no topo).
+   - Nome: algo discreto, ex.: `notas`
+   - Deixe **Public** e **sem README** (o repositório precisa começar vazio).
+   - Clique em **Create repository**.
+3. No PowerShell, dentro da pasta do projeto (troque `SEU-USUARIO` e `notas`):
+   ```powershell
+   Set-Content .gitignore ".claude/"
+   git init
+   git add .
+   git commit -m "Primeira versão"
+   git branch -M main
+   git remote add origin https://github.com/SEU-USUARIO/notas.git
+   git push -u origin main
+   ```
+4. Vá em **Settings → Pages**. Em *Source*, escolha **Deploy from a branch**,
+   depois `main` e `/ (root)`, e clique **Save**.
+5. Espere 1–2 minutos. O endereço será algo como:
+   `https://SEU-USUARIO.github.io/notas/`
+
+### No celular Android
+
+1. Abra esse endereço no **Chrome**.
+2. Toque no menu **⋮** → **Instalar app** (ou **Adicionar à tela inicial**).
+3. Pronto: o ícone da lua aparece na tela inicial e o app abre em tela cheia, mesmo sem internet.
+
+> ⚠️ Os dados ficam ligados ao **endereço** do app. Se um dia você mudar o endereço
+> (renomear o repositório ou o usuário), o app novo começa vazio — use
+> **Exportar** no antigo e **Importar** no novo.
+
+---
+
+## 3. Atualizar o app depois de mudar algo
+
+1. Altere os arquivos.
+2. Abra `sw.js` e aumente a versão: `const VERSAO = 'v1';` → `'v2'` (depois `'v3'`...).
+   **Sem isso, o celular continua usando a cópia antiga.**
+3. Envie para o GitHub: `git add .`, depois `git commit -m "o que mudou"` e `git push`.
+4. No celular, abra o app, feche e abra de novo: a nova versão aparece.
+
+Seus dados **não** são apagados ao atualizar.
+
+---
+
+## 4. Backup — importante!
+
+Os dados ficam só no navegador do celular. Eles **somem** se você:
+- desinstalar o app, ou
+- limpar os dados do Chrome / do site.
+
+Por isso, de vez em quando vá em **Ajustes (⚙) → Backup → Exportar**. O arquivo
+`diario-backup-AAAA-MM-DD.json` vai para a pasta *Downloads*. No Android também aparece
+**"Enviar backup para…"**, que permite salvar direto no Google Drive ou mandar por e-mail.
+
+Para restaurar: **Ajustes → Importar** e escolha o arquivo. Isso **substitui** tudo
+o que está no aparelho (o app pede confirmação antes).
+
+A tela de Ajustes mostra a data do último backup e se o armazenamento está
+"protegido" (o Android não apaga sozinho quando falta espaço — costuma ser ativado
+depois de instalar o app).
+
+---
+
+## 5. Como o app funciona por dentro
+
+```
+Meu-diario/
+├── index.html            ← a única página; o JavaScript troca as telas dentro dela
+├── manifest.json         ← nome, ícone e cores (permite "instalar" no Android)
+├── sw.js                 ← service worker: guarda os arquivos para funcionar offline
+├── css/estilo.css        ← todo o visual (cores claras/escuras, tamanhos)
+├── js/
+│   ├── app.js            ← ponto de partida: abas, inicialização, virada do dia
+│   ├── db.js             ← salvar e ler no IndexedDB
+│   ├── datas.js          ← funções de data ("hoje", formatar, calendário)
+│   ├── ui.js             ← ferramentas de tela: criar elementos, avisos, vibração
+│   ├── backup.js         ← exportar e importar JSON
+│   └── telas/
+│       ├── texto.js      ← editor do Sonho e do Meu dia (salva sozinho)
+│       ├── checklist.js  ← itens do dia (marcar e contador)
+│       ├── historico.js  ← calendário + dia escolhido
+│       └── ajustes.js    ← cadastro de itens, hora da virada, backup
+└── icones/               ← ícone do app (SVG + PNG 192 e 512)
+```
+
+### Onde os dados ficam (IndexedDB, banco `meu-diario`)
+
+| Gaveta   | O que guarda | Exemplo |
+|----------|--------------|---------|
+| `itens`  | Itens do checklist cadastrados | `{ nome: "Beber água", tipo: "contador", meta: 3 }` |
+| `dias`   | Um registro por dia | `{ data: "2026-12-07", sonho: "...", meuDia: "...", checklist: { idDoItem: { valor: 2, meta: 3 } } }` |
+| `config` | Ajustes | `{ chave: "horaVirada", valor: 4 }` |
+
+- **O checklist "zera" todo dia** porque as marcações ficam no registro *do dia*;
+  um dia novo simplesmente ainda não tem marcações.
+- **Itens removidos são arquivados**, não apagados, para o histórico continuar
+  mostrando o nome certo. Dá para restaurar em Ajustes.
+- **O dia vira às 4h** (dá para mudar em Ajustes). Escrever à 0h30 ainda conta para o
+  dia anterior.
+- **O app abre na tela da hora**: de manhã no Sonho, à noite no Meu dia e no resto do
+  dia no Checklist.
+
+### Para ver os dados no PC
+
+No Chrome: `F12` → aba **Application** → **IndexedDB** → `meu-diario`.
