@@ -9,7 +9,18 @@ import {
   exportarBaixando, exportarCompartilhando, podeCompartilhar, lerArquivoDeBackup, aplicarBackup,
 } from '../backup.js';
 
-const VERSAO_APP = '1.0';
+// Pergunta a versão ao service worker (o número só fica escrito no sw.js).
+// Se ele não responder em 1 segundo, seguimos sem mostrar a versão.
+function versaoInstalada() {
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!sw) return Promise.resolve(null);
+  return new Promise(resolver => {
+    const canal = new MessageChannel(); // um "fio" para receber a resposta
+    canal.port1.onmessage = evento => resolver(evento.data);
+    sw.postMessage('versao', [canal.port2]);
+    setTimeout(() => resolver(null), 1000);
+  });
+}
 
 // "há 3 dias (07/12/2026)"
 function descreverData(iso) {
@@ -181,12 +192,15 @@ export async function criarAjustes() {
     ),
   );
 
-  const secaoSobre = el('section', { class: 'secao-ajustes' },
-    el('h2', {}, 'Sobre'),
-    el('p', { class: 'dica' }, `Meu Diário · versão ${VERSAO_APP}. Seus dados ficam só neste aparelho, nunca vão para a internet.`),
-  );
+  const textoSobre = el('p', { class: 'dica' });
+  async function atualizarSobre() {
+    const versao = await versaoInstalada().catch(() => null);
+    textoSobre.textContent = `Meu Diário${versao ? ` · versão ${versao}` : ''}. ` +
+      'Seus dados ficam só neste aparelho, nunca vão para a internet.';
+  }
+  const secaoSobre = el('section', { class: 'secao-ajustes' }, el('h2', {}, 'Sobre'), textoSobre);
 
-  await Promise.all([desenharItens(), atualizarInfoBackup(), atualizarInfoArmazenamento()]);
+  await Promise.all([desenharItens(), atualizarInfoBackup(), atualizarInfoArmazenamento(), atualizarSobre()]);
   raiz.append(secaoItens, secaoDia, secaoBackup, secaoSobre);
   return raiz;
 }

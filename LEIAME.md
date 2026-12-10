@@ -83,12 +83,27 @@ eles ficam só no celular.
 ## 3. Atualizar o app depois de mudar algo
 
 1. Altere os arquivos.
-2. Abra `sw.js` e aumente a versão: `const VERSAO = 'v1';` → `'v2'` (depois `'v3'`...).
-   **Sem isso, o celular continua usando a cópia antiga.**
-3. Envie para o GitHub: `git add .`, depois `git commit -m "o que mudou"` e `git push`.
-4. No celular, abra o app, feche e abra de novo: a nova versão aparece.
+2. Abra `sw.js` e aumente a versão em `const VERSAO = '1.0';`
+   - mudança pequena (ajuste, correção): `1.0` → `1.1` → `1.2` ...
+   - mudança grande (função nova importante): `2.0`
 
-Seus dados **não** são apagados ao atualizar.
+   **Sem isso, o celular continua usando a cópia antiga.** Esse é o único lugar
+   onde a versão fica escrita; a tela de Ajustes mostra o mesmo número (em "Sobre").
+3. Anote o que mudou na lista "Versões" abaixo.
+4. No GitHub Desktop: escreva o resumo (ex.: "1.1 - botão maior"), **Commit to main**
+   e **Push origin**.
+5. Espere uns 10 minutos. No celular, abra o app com internet, feche de verdade
+   (arraste para fora nos apps recentes) e abra de novo. Confira o número em
+   Ajustes → Sobre. Se ainda aparecer o número antigo, a troca não tinha terminado:
+   espere alguns segundos, feche e abra mais uma vez.
+
+Seus dados **não** são apagados ao atualizar. **Nunca desinstale o app para atualizar**:
+desinstalar apaga os dados.
+
+### Versões
+
+- **1.0**: primeira versão. Sonho, checklist (com contadores), meu dia, histórico
+  em calendário, backup em JSON e funcionamento offline.
 
 ---
 

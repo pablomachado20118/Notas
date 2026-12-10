@@ -6,13 +6,19 @@
   cópia, então ele abre mesmo sem internet.
 
   IMPORTANTE: quando você alterar qualquer arquivo do app e publicar,
-  aumente o número em VERSAO (ex.: 'v1' → 'v2'). Assim o celular percebe
-  que há uma versão nova, baixa os arquivos de novo e apaga a cópia antiga.
+  aumente o número em VERSAO. Assim o celular percebe que há uma versão
+  nova, baixa os arquivos de novo e apaga a cópia antiga.
   (A nova versão aparece na próxima vez que você abrir o app.)
+
+  Como numerar:
+    • mudança pequena (ajuste, correção) → 1.0 → 1.1 → 1.2 ...
+    • mudança grande (função nova importante) → 2.0
+  Este é o ÚNICO lugar onde a versão fica escrita; a tela de Ajustes
+  mostra este mesmo número.
 
   Obs.: seus textos NÃO ficam aqui; eles ficam no IndexedDB.
 */
-const VERSAO = 'v1';
+const VERSAO = '1.0';
 const NOME_CACHE = `meu-diario-${VERSAO}`;
 
 const ARQUIVOS = [
@@ -57,6 +63,11 @@ self.addEventListener('activate', evento => {
       ))
       .then(() => self.clients.claim()),
   );
+});
+
+// A tela de Ajustes pergunta "qual a versão?" e o service worker responde
+self.addEventListener('message', evento => {
+  if (evento.data === 'versao' && evento.ports[0]) evento.ports[0].postMessage(VERSAO);
 });
 
 // 3. Cada vez que o app pede um arquivo
