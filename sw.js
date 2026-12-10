@@ -18,7 +18,7 @@
 
   Obs.: seus textos NÃO ficam aqui; eles ficam no IndexedDB.
 */
-const VERSAO = '1.2';
+const VERSAO = '1.3';
 const NOME_CACHE = `meu-diario-${VERSAO}`;
 
 const ARQUIVOS = [
@@ -31,11 +31,13 @@ const ARQUIVOS = [
   './js/db.js',
   './js/ui.js',
   './js/backup.js',
+  './js/dinheiro.js',
   './js/telas/texto.js',
   './js/telas/checklist.js',
   './js/telas/historico.js',
   './js/telas/ajustes.js',
   './js/telas/anotacoes.js',
+  './js/telas/financas.js',
   './icones/icone.svg',
   './icones/icone-192.png',
   './icones/icone-512.png',
@@ -79,9 +81,10 @@ self.addEventListener('fetch', evento => {
   if (pedido.method !== 'GET' || new URL(pedido.url).origin !== self.location.origin) return;
 
   if (DESENVOLVENDO) {
-    // Internet primeiro; se falhar, usa o cache
+    // Servidor primeiro; se falhar, usa o cache. O 'no-cache' confere sempre se o
+    // arquivo mudou, para não misturar arquivos novos com cópias velhas do navegador.
     evento.respondWith(
-      fetch(pedido)
+      fetch(pedido, { cache: 'no-cache' })
         .then(resposta => {
           const copia = resposta.clone();
           caches.open(NOME_CACHE).then(cache => cache.put(pedido, copia));

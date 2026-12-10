@@ -106,9 +106,9 @@ export async function criarHistorico() {
     const aoMudar = () => desenharCalendario(); // atualiza as bolinhas
 
     const [sonho, checklist, meuDia] = await Promise.all([
-      criarEditorTexto({ data, campo: 'sonho', placeholder: 'Nenhum sonho registrado.', compacto: true, aoSalvar: aoMudar }),
+      criarEditorTexto({ data, campo: 'sonho', placeholder: 'Nenhum sonho registrado.', aoSalvar: aoMudar }),
       criarChecklist({ data, compacto: true, aoMudar }),
-      criarEditorTexto({ data, campo: 'meuDia', placeholder: 'Nada escrito sobre este dia.', compacto: true, aoSalvar: aoMudar }),
+      criarEditorTexto({ data, campo: 'meuDia', placeholder: 'Nada escrito sobre este dia.', aoSalvar: aoMudar }),
     ]);
 
     preencher(detalhe,

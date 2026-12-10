@@ -1,6 +1,6 @@
 /*
-  texto.js — o editor de texto usado nas telas "Sonho" e "Meu dia"
-  (e também dentro do Histórico, numa versão mais compacta).
+  texto.js — o editor de texto do "Sonho" e do "Meu dia", usado na tela
+  Diário e no Histórico. A caixa cresce conforme o texto.
 
   Ele salva sozinho: depois que você para de digitar por um instante,
   o texto é gravado no banco. Também salva quando você sai do campo,
@@ -27,19 +27,17 @@ function contarPalavras(texto) {
   Opções:
     data        → 'AAAA-MM-DD' do dia
     campo       → 'sonho' ou 'meuDia'
-    pergunta    → texto acima da caixa (opcional)
     placeholder → texto cinza dentro da caixa vazia
-    compacto    → true no Histórico (a caixa cresce conforme o texto)
     aoSalvar    → função chamada depois de cada salvamento (opcional)
 */
-export async function criarEditorTexto({ data, campo, pergunta, placeholder, compacto = false, aoSalvar }) {
+export async function criarEditorTexto({ data, campo, placeholder, aoSalvar }) {
   const dia = await pegarDia(data);
 
   const caixa = el('textarea', {
-    class: compacto ? 'escrita compacta' : 'escrita',
+    class: 'escrita',
     placeholder,
     value: dia[campo] || '',
-    'aria-label': pergunta || placeholder,
+    'aria-label': campo === 'sonho' ? 'Sonho' : 'Meu dia',
     spellcheck: true,
   });
   const status = el('span');
@@ -68,9 +66,10 @@ export async function criarEditorTexto({ data, campo, pergunta, placeholder, com
     }
   }
 
-  // No modo compacto a caixa cresce para caber todo o texto
+  // A caixa cresce para caber todo o texto. Navegadores recentes fazem isso
+  // sozinhos (field-sizing, no estilo.css); nos antigos, calculamos a altura.
   function ajustarAltura() {
-    if (!compacto) return;
+    if (CSS.supports('field-sizing', 'content')) return;
     caixa.style.height = 'auto';
     caixa.style.height = caixa.scrollHeight + 4 + 'px';
   }
@@ -90,8 +89,7 @@ export async function criarEditorTexto({ data, campo, pergunta, placeholder, com
   // Ajusta a altura assim que a caixa aparecer na tela
   requestAnimationFrame(ajustarAltura);
 
-  return el('div', { class: compacto ? '' : 'tela-texto' },
-    pergunta && el('p', { class: 'pergunta' }, pergunta),
+  return el('div', {},
     caixa,
     el('div', { class: 'status-salvo' }, status, contagem),
   );

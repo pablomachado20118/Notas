@@ -18,31 +18,27 @@ import { criarEditorTexto, salvarPendentes } from './telas/texto.js';
 import { criarChecklist } from './telas/checklist.js';
 import { criarHistorico, reiniciarHistorico } from './telas/historico.js';
 import { criarAjustes } from './telas/ajustes.js';
+import { criarFinancas, reiniciarFinancas } from './telas/financas.js';
 import { criarAnotacoes, abrirJanelaAnotacao, contarPendencias } from './telas/anotacoes.js';
 
 // ---------- As telas do app ----------
 const TELAS = {
-  sonho: {
-    titulo: 'Sonho',
-    criar: () => criarEditorTexto({
-      data: hoje(),
-      campo: 'sonho',
-      pergunta: 'O que você sonhou esta noite?',
-      placeholder: 'Escreva enquanto ainda se lembra…',
-    }),
+  diario: {
+    titulo: 'Diário',
+    criar: () => criarDiario(),
+    // À noite, se o sonho for comprido, já desce até o "Meu dia"
+    aoMostrar: () => {
+      if (ehNoite()) conteudo.querySelector('.meudia').scrollIntoView({ block: 'nearest' });
+    },
   },
   checklist: {
     titulo: 'Checklist',
     criar: () => criarChecklist({ data: hoje() }),
   },
-  meudia: {
-    titulo: 'Meu dia',
-    criar: () => criarEditorTexto({
-      data: hoje(),
-      campo: 'meuDia',
-      pergunta: 'Como foi o seu dia?',
-      placeholder: 'O que aconteceu, como você se sentiu…',
-    }),
+  financas: {
+    titulo: 'Finanças',
+    subtitulo: 'Quanto entrou, saiu e foi investido',
+    criar: () => criarFinancas(),
   },
   historico: {
     titulo: 'Histórico',
@@ -60,6 +56,19 @@ const TELAS = {
     criar: () => criarAjustes(),
   },
 };
+
+// Tela Diário: o sonho em cima e o resumo do dia embaixo
+async function criarDiario() {
+  const data = hoje();
+  const [sonho, meuDia] = await Promise.all([
+    criarEditorTexto({ data, campo: 'sonho', placeholder: 'O que você sonhou esta noite? Escreva enquanto ainda se lembra…' }),
+    criarEditorTexto({ data, campo: 'meuDia', placeholder: 'Como foi o seu dia? O que aconteceu, como você se sentiu…' }),
+  ]);
+  return el('div', { class: 'diario' },
+    el('section', { class: 'secao-dia sonho' }, el('h3', {}, 'Sonho'), sonho),
+    el('section', { class: 'secao-dia meudia' }, el('h3', {}, 'Meu dia'), meuDia),
+  );
+}
 
 const conteudo = document.getElementById('conteudo');
 const titulo = document.getElementById('titulo-tela');
@@ -91,6 +100,7 @@ async function mostrarTela(nome) {
     conteudo.replaceChildren(elemento);
     conteudo.scrollTop = 0;
     telaAtual = nome;
+    if (tela.aoMostrar) tela.aoMostrar();
   } catch (erro) {
     console.error(erro);
     conteudo.replaceChildren(el('div', { class: 'estado-vazio' },
@@ -111,12 +121,16 @@ async function atualizarContador() {
 }
 
 // Qual tela abrir primeiro, conforme a hora:
-// manhã → Sonho, noite → Meu dia, resto do dia → Checklist
+// de manhã e à noite → Diário, resto do dia → Checklist
 function telaInicial() {
   const hora = new Date().getHours();
-  if (hora >= obterHoraVirada() && hora < 12) return 'sonho';
-  if (hora >= 18 || hora < obterHoraVirada()) return 'meudia';
-  return 'checklist';
+  return hora < 12 || ehNoite() ? 'diario' : 'checklist';
+}
+
+// Das 18h até a hora em que o dia vira (ver Ajustes)
+function ehNoite() {
+  const hora = new Date().getHours();
+  return hora >= 18 || hora < obterHoraVirada();
 }
 
 function telaDoEndereco() {
@@ -164,7 +178,9 @@ function configurarNavegacao() {
 function verificarVirada() {
   if (!telaAtual || hoje() === diaMostrado) return;
   if (document.activeElement && document.activeElement.tagName === 'TEXTAREA') return; // não atrapalha quem está digitando
+  if (document.querySelector('dialog[open]')) return; // nem quem está preenchendo uma janela
   reiniciarHistorico();
+  reiniciarFinancas();
   mostrarTela(telaAtual);
 }
 

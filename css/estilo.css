@@ -21,9 +21,10 @@
   --borda: #e6e1f0;
   --sombra: 0 1px 2px rgba(41, 36, 58, .05), 0 4px 14px rgba(41, 36, 58, .05);
 
-  --roxo: #6b5bd2;      /* Sonho */
+  --roxo: #6b5bd2;      /* Diário e Sonho */
   --verde: #2f9e6e;     /* Checklist */
   --laranja: #d9782d;   /* Meu dia */
+  --petroleo: #0d7f86;  /* Finanças */
   --anil: #4f63c9;      /* Histórico e Ajustes */
   --vermelho: #c94a4a;
 
@@ -48,15 +49,16 @@
     --roxo: #a597ff;
     --verde: #5cc896;
     --laranja: #f0a25f;
+    --petroleo: #4fc3c9;
     --anil: #8c9cff;
     --vermelho: #f07c7c;
   }
 }
 
 /* Cor de destaque de cada aba */
-body[data-tela="sonho"]     { --destaque: var(--roxo); }
+body[data-tela="diario"]    { --destaque: var(--roxo); }
 body[data-tela="checklist"] { --destaque: var(--verde); }
-body[data-tela="meudia"]    { --destaque: var(--laranja); }
+body[data-tela="financas"]  { --destaque: var(--petroleo); }
 body[data-tela="historico"],
 body[data-tela="anotacoes"],
 body[data-tela="ajustes"]   { --destaque: var(--anil); }
@@ -199,14 +201,12 @@ body.teclado-aberto .abas { display: none; }
 .estado-vazio { text-align: center; padding: 36px 20px; color: var(--texto-suave); }
 .estado-vazio p { margin: 0 0 16px; }
 
-/* ---------- 4a. Tela de texto (Sonho e Meu dia) ---------- */
-.tela-texto { display: flex; flex-direction: column; height: 100%; gap: 10px; }
-.pergunta { margin: 4px 4px 0; font-size: 1.05rem; color: var(--texto-suave); }
-
+/* ---------- 4a. Editor de texto (Sonho e Meu dia) ---------- */
 .escrita {
-  flex: 1;
+  display: block;
   width: 100%;
-  min-height: 220px;
+  min-height: 110px;
+  field-sizing: content; /* a caixa cresce junto com o texto */
   padding: 18px;
   border: 1.5px solid var(--borda);
   border-radius: var(--raio);
@@ -219,12 +219,12 @@ body.teclado-aberto .abas { display: none; }
 }
 .escrita:focus { outline: none; border-color: var(--destaque); }
 .escrita::placeholder { color: var(--texto-suave); opacity: .7; }
-.escrita.compacta { flex: none; min-height: 110px; overflow: hidden; }
+.diario .escrita { min-height: 210px; } /* na tela Diário, caixas maiores */
 
 .status-salvo {
   display: flex; justify-content: space-between;
   font-size: .8rem; color: var(--texto-suave);
-  padding: 0 6px; min-height: 1.2em;
+  padding: 4px 6px 0; min-height: 1.5em;
 }
 .status-salvo .ok { color: var(--destaque); }
 
@@ -377,6 +377,68 @@ details.arquivados .lista-ajustes { margin-top: 6px; }
 .trecho { margin: 0; color: var(--texto-suave); }
 .escolher-data { margin: 18px 0 6px; }
 
+/* ---------- 4f. Finanças ---------- */
+.mes-topo { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.mes-topo h2 { margin: 0; font-size: 1.1rem; }
+.mes-topo h2::first-letter, .linha-mes span::first-letter { text-transform: uppercase; }
+.voltar-mes { margin-bottom: 12px; }
+
+.cartao-financas { margin-bottom: 14px; }
+.cartao-financas h3 { margin: 0 0 10px; font-size: 1rem; }
+.rotulo { margin: 0; color: var(--texto-suave); font-size: .9rem; }
+.saldo { margin: 0 0 8px; font-size: 2rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.saldo.negativo { color: var(--vermelho); }
+.total-comprometido { margin: 0; font-size: 1.4rem; font-weight: 700; }
+
+/* Nome à esquerda, valor à direita */
+.linha-valor { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-variant-numeric: tabular-nums; }
+.linha-valor > :first-child { color: var(--texto-suave); min-width: 0; overflow-wrap: anywhere; }
+.linha-valor > :last-child:not(:first-child) { text-align: right; flex: none; }
+.linha-valor.separada { border-top: 1px solid var(--borda); margin-top: 6px; padding-top: 11px; }
+.linha-mes { width: 100%; min-height: 48px; align-items: center; border: none; border-top: 1px solid var(--borda); background: none; }
+.cartao-financas summary { padding: 12px 0; color: var(--destaque); font-weight: 600; cursor: pointer; }
+
+.botoes-lancar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.botao-lancar {
+  display: grid; justify-items: center; align-content: center; gap: 4px;
+  min-height: 76px; padding: 8px 4px;
+  border: 1.5px solid var(--borda); border-radius: var(--raio);
+  background: var(--cartao); font-weight: 600;
+}
+.botao-lancar:active { background: var(--borda); }
+.botao-lancar svg { stroke-width: 2.4; }
+.botao-lancar.gasto svg, .selo.gasto { color: var(--vermelho); }
+.botao-lancar.ganho svg, .selo.ganho { color: var(--verde); }
+.botao-lancar.investimento svg, .selo.investimento { color: var(--anil); }
+
+.categoria { margin-bottom: 10px; }
+.categoria > .linha-valor > :first-child { color: var(--texto); }
+.barra-categoria > span { display: block; height: 8px; min-width: 3px; background: var(--destaque); border-radius: 0 4px 4px 0; }
+.cartao-financas > .botao { margin-top: 8px; }
+
+.dia-financas > .linha-valor { padding: 4px; font-size: .88rem; color: var(--texto-suave); }
+.dia-financas > .linha-valor > :first-child::first-letter { text-transform: uppercase; }
+.linha-lancamento {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 60px; padding: 8px 14px 8px 10px;
+  background: var(--cartao); border: 1px solid var(--borda); border-radius: 14px;
+  text-align: left;
+}
+.linha-lancamento .item-nome { font-size: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.linha-lancamento strong { flex: none; font-variant-numeric: tabular-nums; }
+.selo { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, currentColor 13%, transparent); }
+.selo svg { width: 18px; height: 18px; stroke-width: 2.4; }
+
+.campo-valor { font-size: 1.5rem; font-weight: 700; min-height: 58px !important; }
+.duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.campo input, .campo select { width: 100%; min-width: 0; }
+.opcoes-tipo.tres { grid-template-columns: repeat(3, 1fr); }
+.opcoes-tipo.tres label { font-size: .92rem; }
+.opcoes-tipo.tres input { width: auto; min-height: 0; margin: 0; }
+@media (max-width: 350px) { .opcoes-tipo.tres label { font-size: .8rem; gap: 4px; } }
+.erro { margin: 0 0 8px; color: var(--vermelho); font-weight: 600; }
+.erro:empty { display: none; }
+
 /* ---------- 5. Aviso rápido e janelas ---------- */
 .aviso {
   position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 98px);
@@ -415,7 +477,8 @@ dialog h2 { margin: 0 0 16px; font-size: 1.2rem; }
 }
 .opcoes-tipo input { accent-color: var(--destaque); }
 .opcoes-tipo label:has(input:checked) { border-color: var(--destaque); color: var(--destaque); }
-.dialog-botoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.dialog-botoes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.dialog-botoes .perigo { margin-right: auto; }
 /* Botões um embaixo do outro, largos, fáceis de acertar com o dedo */
 .dialog-opcoes { display: grid; gap: 10px; margin-top: 18px; }
 .dialog-opcoes .botao { min-height: 52px; }

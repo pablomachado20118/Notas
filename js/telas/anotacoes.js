@@ -12,7 +12,7 @@
                          Fica aqui para você não perder de vista os itens
                          futuros e os que ficaram atrasados.
 */
-import { el, preencher, icone, ICONES, avisar, vibrar } from '../ui.js';
+import { el, preencher, abrirJanela, icone, ICONES, avisar, vibrar } from '../ui.js';
 import {
   novoId, listarAnotacoes, guardarAnotacao, apagarAnotacao, mandarAnotacaoParaDia,
   devolverParaAnotacoes, mudarDataDoItem, listarItensComData, guardarItem, excluirItemComHistorico,
@@ -58,15 +58,6 @@ function descreverDia(data) {
   if (data === hoje()) return 'hoje';
   if (data === somarDias(hoje(), 1)) return 'amanhã';
   return formatarLonga(data);
-}
-
-// Abre uma janela <dialog> que se remove sozinha ao fechar
-function abrirJanela(...conteudo) {
-  const janela = el('dialog', {}, ...conteudo);
-  janela.addEventListener('close', () => janela.remove());
-  document.body.append(janela);
-  janela.showModal();
-  return janela;
 }
 
 // ================= Escrever ou corrigir uma anotação =================

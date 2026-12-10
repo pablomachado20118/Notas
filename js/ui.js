@@ -42,6 +42,15 @@ export function preencher(alvo, ...filhos) {
   alvo.replaceChildren(...filhos.flat().filter(f => f !== null && f !== undefined && f !== false));
 }
 
+// Abre uma janela <dialog> por cima da tela. Ao fechar, ela se remove sozinha.
+export function abrirJanela(...conteudo) {
+  const janela = el('dialog', {}, ...conteudo);
+  janela.addEventListener('close', () => janela.remove());
+  document.body.append(janela);
+  janela.showModal();
+  return janela;
+}
+
 // Cria um ícone a partir de "caminhos" SVG
 export function icone(...caminhos) {
   const ns = 'http://www.w3.org/2000/svg';
@@ -66,6 +75,9 @@ export const ICONES = {
   editar: ['M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z', 'm13.5 6.5 4 4'],
   arquivar: ['M3.5 5h17v4h-17z', 'M5 9v10h14V9', 'M10 13h4'],
   restaurar: ['M4 12a8 8 0 1 0 2.4-5.7L4 8.5', 'M4 4v4.5h4.5'],
+  mais: ['M12 5v14', 'M5 12h14'],
+  menos: ['M5 12h14'],
+  investir: ['m4 16 5-5 4 4 7-8', 'M15 7h5v5'],
   calendario: ['M4 6h16v14H4z', 'M4 10.5h16', 'M8 3.5v4', 'M16 3.5v4'],
   excluir: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v5', 'M14 11v5'],
 };

@@ -1,7 +1,7 @@
 /*
   db.js — salvar e ler dados no IndexedDB (o banco de dados do navegador).
 
-  O banco "meu-diario" tem quatro "gavetas" (no IndexedDB se chamam object stores):
+  O banco "meu-diario" tem seis "gavetas" (no IndexedDB se chamam object stores):
 
    • itens  → os itens do checklist que você cadastra uma vez
               { id, nome, tipo: 'simples' | 'contador', meta, ordem,
@@ -20,6 +20,12 @@
    • anotacoes → as anotações rápidas pendentes (desde a versão 2 do banco)
               { id, texto, criadaEm }
 
+   • lancamentos → ganhos, gastos e investimentos (desde a versão 3)
+              o formato está explicado no começo do dinheiro.js
+
+   • categorias → categorias dos gastos (desde a versão 3)
+              { id, nome, ordem }
+
   O IndexedDB funciona com "eventos" (onsuccess, onerror). Para ficar
   mais simples de usar, as funções abaixo devolvem Promises, então nas
   outras partes do app basta escrever: const dia = await pegarDia(...)
@@ -32,8 +38,11 @@ const NOME_BANCO = 'meu-diario';
   As gavetas que já existem, e tudo dentro delas, ficam como estão.
     1 → itens, dias, config
     2 → + anotacoes
+    3 → + lancamentos, categorias
 */
-const VERSAO_BANCO = 2;
+const VERSAO_BANCO = 3;
+
+const CATEGORIAS_INICIAIS = ['Comida', 'Transporte', 'Lazer', 'Contas', 'Saúde', 'Estudo', 'Outros'];
 
 let promessaBanco = null;
 
@@ -50,6 +59,17 @@ function abrirBanco() {
         if (!banco.objectStoreNames.contains('dias')) banco.createObjectStore('dias', { keyPath: 'data' });
         if (!banco.objectStoreNames.contains('config')) banco.createObjectStore('config', { keyPath: 'chave' });
         if (!banco.objectStoreNames.contains('anotacoes')) banco.createObjectStore('anotacoes', { keyPath: 'id' });
+        if (!banco.objectStoreNames.contains('lancamentos')) {
+          // Um "índice" é como o índice de um livro: acha os lançamentos de um
+          // mês, ou as parcelas de uma compra, sem ler a gaveta inteira
+          const lancamentos = banco.createObjectStore('lancamentos', { keyPath: 'id' });
+          lancamentos.createIndex('data', 'data');
+          lancamentos.createIndex('compra', 'compra');
+        }
+        if (!banco.objectStoreNames.contains('categorias')) {
+          const categorias = banco.createObjectStore('categorias', { keyPath: 'id' });
+          CATEGORIAS_INICIAIS.forEach((nome, ordem) => categorias.put({ id: `inicial-${ordem}`, nome, ordem }));
+        }
       };
 
       // O app antigo ainda está aberto em outro lugar e segura o banco.
@@ -306,6 +326,67 @@ export async function listarItensComData() {
     .sort((a, b) => a.dataUnica.localeCompare(b.dataUnica));
 }
 
+// ---------- Finanças ----------
+
+async function listarPorIndice(gaveta, indice, faixa) {
+  const banco = await abrirBanco();
+  return esperar(banco.transaction(gaveta).objectStore(gaveta).index(indice).getAll(faixa));
+}
+
+// Os lançamentos de um mês ('AAAA-MM')
+export function listarLancamentosDoMes(mes) {
+  return listarPorIndice('lancamentos', 'data', IDBKeyRange.bound(`${mes}-01`, `${mes}-31`));
+}
+
+// Os lançamentos dos meses seguintes a um mês ('AAAA-MM')
+export function listarLancamentosDepoisDoMes(mes) {
+  return listarPorIndice('lancamentos', 'data', IDBKeyRange.lowerBound(`${mes}-31`, true));
+}
+
+export async function listarParcelasDaCompra(compra) {
+  const parcelas = await listarPorIndice('lancamentos', 'compra', compra);
+  return parcelas.sort((a, b) => a.parcela - b.parcela);
+}
+
+// Guarda e apaga vários lançamentos numa transação só: uma compra de 10
+// parcelas nunca fica gravada pela metade
+export async function gravarLancamentos({ guardar: lista = [], apagar: ids = [] }) {
+  const banco = await abrirBanco();
+  const transacao = banco.transaction('lancamentos', 'readwrite');
+  const gaveta = transacao.objectStore('lancamentos');
+  ids.forEach(id => gaveta.delete(id));
+  lista.forEach(lancamento => gaveta.put(lancamento));
+  return esperarTransacao(transacao);
+}
+
+export async function listarCategorias() {
+  const categorias = await listar('categorias');
+  return categorias.sort((a, b) => a.ordem - b.ordem);
+}
+
+export function guardarCategoria(categoria) {
+  return guardar('categorias', categoria);
+}
+
+export async function contarGastosDaCategoria(id) {
+  return (await listar('lancamentos')).filter(l => l.categoria === id).length;
+}
+
+// Exclui uma categoria e passa os gastos dela para outra, tudo junto
+export async function excluirCategoria(id, idDestino) {
+  const banco = await abrirBanco();
+  const transacao = banco.transaction(['categorias', 'lancamentos'], 'readwrite');
+  transacao.objectStore('categorias').delete(id);
+  const percorrer = transacao.objectStore('lancamentos').openCursor();
+  percorrer.onsuccess = () => {
+    const cursor = percorrer.result;
+    if (!cursor) return;
+    if (cursor.value.categoria === id) cursor.update({ ...cursor.value, categoria: idDestino });
+    cursor.continue();
+  };
+  return esperarTransacao(transacao);
+}
+
 // ---------- Ajustes ----------
 
 export async function pegarConfig(chave, valorPadrao) {
@@ -319,20 +400,20 @@ export function guardarConfig(chave, valor) {
 
 // ---------- Backup ----------
 
-// Lê tudo do banco (para exportar)
+const GAVETAS = ['itens', 'dias', 'config', 'anotacoes', 'lancamentos', 'categorias'];
+
+// Lê tudo do banco (para exportar): { itens: [...], dias: [...], ... }
 export async function lerTudo() {
-  const [itens, dias, config, anotacoes] = await Promise.all([
-    listar('itens'), listar('dias'), listar('config'), listar('anotacoes'),
-  ]);
-  return { itens, dias, config, anotacoes };
+  const listas = await Promise.all(GAVETAS.map(nome => listar(nome)));
+  return Object.fromEntries(GAVETAS.map((nome, i) => [nome, listas[i]]));
 }
 
 // Apaga tudo e grava os dados recebidos (para importar).
 // Usa uma única transação: se der erro no meio, nada é alterado.
 // Uma gaveta que não veio nos dados (ex.: backup antigo, de antes das
-// anotações existirem) não é tocada.
+// anotações ou das finanças existirem) não é tocada.
 export async function substituirTudo(dados) {
-  const nomes = ['itens', 'dias', 'config', 'anotacoes'].filter(nome => dados[nome]);
+  const nomes = GAVETAS.filter(nome => dados[nome]);
   const banco = await abrirBanco();
   const transacao = banco.transaction(nomes, 'readwrite');
   try {

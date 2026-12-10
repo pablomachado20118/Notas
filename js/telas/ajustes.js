@@ -176,8 +176,11 @@ export async function criarAjustes() {
         `Importar este backup?\n\n` +
         `• Feito em: ${quando}\n• ${resumo.dias} dia(s) registrados\n• ${resumo.itens} item(ns) de checklist\n` +
         (resumo.anotacoes === undefined
-          ? '• Backup antigo, sem anotações: as atuais serão mantidas\n\n'
-          : `• ${resumo.anotacoes} anotação(ões) pendente(s)\n\n`) +
+          ? '• Backup antigo, sem anotações: as atuais serão mantidas\n'
+          : `• ${resumo.anotacoes} anotação(ões) pendente(s)\n`) +
+        (resumo.lancamentos === undefined
+          ? '• Backup antigo, sem finanças: as atuais serão mantidas\n\n'
+          : `• ${resumo.lancamentos} lançamento(s) de finanças\n\n`) +
         `ATENÇÃO: isso SUBSTITUI os dados atuais deste aparelho. ` +
         `Se estiver em dúvida, cancele e exporte um backup antes.`,
       );

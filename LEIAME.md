@@ -1,6 +1,6 @@
 # Meu Diário
 
-Diário pessoal para o celular (PWA): sonho da manhã, checklist diário e "meu dia" à noite,
+Diário pessoal para o celular (PWA): sonho e resumo do dia, checklist, anotações e finanças,
 com histórico em calendário e backup em arquivo JSON. Funciona offline e guarda tudo
 **só no aparelho** (IndexedDB).
 
@@ -102,6 +102,9 @@ desinstalar apaga os dados.
 
 ### Versões
 
+- **1.3**: área Finanças (ganhos, gastos, investimentos, parcelas do cartão, categorias e
+  resumo do mês). Sonho e Meu dia agora ficam juntos na aba Diário. O banco de dados
+  passou para a versão 3 (só ganhou duas gavetas novas).
 - **1.2**: anotações rápidas. Botão "+" em todas as telas, lista de pendentes, concluir
   com "Desfazer" e opção de mandar a anotação para o checklist de um dia. O banco de
   dados passou para a versão 2 (só ganhou uma gaveta nova). Correção: o campo "Quantas
@@ -122,6 +125,9 @@ Os dados ficam só no navegador do celular. Eles **somem** se você:
 Por isso, de vez em quando vá em **Ajustes (⚙) → Backup → Exportar**. O arquivo
 `diario-backup-AAAA-MM-DD.json` vai para a pasta *Downloads*. No Android também aparece
 **"Enviar backup para…"**, que permite salvar direto no Google Drive ou mandar por e-mail.
+
+O arquivo é texto comum: quem abrir consegue ler seu diário e suas finanças. Guarde
+num lugar só seu.
 
 Para restaurar: **Ajustes → Importar** e escolha o arquivo. Isso **substitui** tudo
 o que está no aparelho (o app pede confirmação antes).
@@ -146,11 +152,13 @@ Meu-diario/
 │   ├── datas.js          ← funções de data ("hoje", formatar, calendário)
 │   ├── ui.js             ← ferramentas de tela: criar elementos, avisos, vibração
 │   ├── backup.js         ← exportar e importar JSON
+│   ├── dinheiro.js       ← regras das finanças: centavos, parcelas e somas
 │   └── telas/
 │       ├── texto.js      ← editor do Sonho e do Meu dia (salva sozinho)
 │       ├── checklist.js  ← itens do dia (marcar e contador)
 │       ├── historico.js  ← calendário + dia escolhido
 │       ├── anotacoes.js  ← anotações rápidas e itens com data marcada
+│       ├── financas.js   ← resumo do mês, lançamentos e categorias
 │       └── ajustes.js    ← cadastro de itens, hora da virada, backup
 └── icones/               ← ícone do app (SVG + PNG 192 e 512)
 ```
@@ -162,6 +170,8 @@ Meu-diario/
 | `itens`  | Itens do checklist cadastrados | `{ nome: "Beber água", tipo: "contador", meta: 3 }` |
 | `dias`   | Um registro por dia | `{ data: "2026-12-07", sonho: "...", meuDia: "...", checklist: { idDoItem: { valor: 2, meta: 3 } } }` |
 | `anotacoes` | Anotações rápidas pendentes | `{ texto: "ver a prova", criadaEm: "..." }` |
+| `lancamentos` | Ganhos, gastos e investimentos | `{ tipo: "gasto", centavos: 1250, data: "2026-12-09", pagamento: "pix" }` |
+| `categorias` | Categorias dos gastos | `{ nome: "Comida", ordem: 0 }` |
 | `config` | Ajustes | `{ chave: "horaVirada", valor: 4 }` |
 
 - **O checklist "zera" todo dia** porque as marcações ficam no registro *do dia*;
@@ -175,8 +185,11 @@ Meu-diario/
   checklist daquele dia. Enquanto não for feito, fica também em *Anotações → Com data marcada*.
 - **O dia vira às 4h** (dá para mudar em Ajustes). Escrever à 0h30 ainda conta para o
   dia anterior.
-- **O app abre na tela da hora**: de manhã no Sonho, à noite no Meu dia e no resto do
-  dia no Checklist.
+- **Dinheiro é guardado em centavos**, como número inteiro: R$ 12,50 vira `1250`.
+- **Cada parcela do cartão é um lançamento próprio**, no mês em que ela cai. O código em
+  `compra` liga as parcelas da mesma compra.
+- **O app abre na tela da hora**: de manhã e à noite no Diário, e no resto do dia no
+  Checklist.
 
 ### Para ver os dados no PC
 

@@ -5,19 +5,22 @@
   exportado fica assim (resumido):
     {
       "app": "meu-diario",
-      "versao": 2,
+      "versao": 3,
       "exportadoEm": "2026-12-07T21:30:00.000Z",
-      "itens": [...], "dias": [...], "config": [...], "anotacoes": [...]
+      "itens": [...], "dias": [...], "config": [...], "anotacoes": [...],
+      "lancamentos": [...], "categorias": [...]
     }
 
   Versões do backup:
     1 → itens, dias, config
-    2 → + anotacoes (backups da versão 1 continuam podendo ser importados)
+    2 → + anotacoes
+    3 → + lancamentos, categorias
+  Backups das versões antigas continuam podendo ser importados.
 */
 import { lerTudo, substituirTudo, guardarConfig } from './db.js';
 import { hoje } from './datas.js';
 
-const VERSAO_BACKUP = 2;
+const VERSAO_BACKUP = 3;
 
 // Monta o arquivo de backup (um "Blob" é um arquivo na memória)
 async function montarArquivo() {
@@ -70,6 +73,14 @@ export async function exportarCompartilhando() {
   return nome;
 }
 
+function lancamentoValido(l) {
+  return l && typeof l.id === 'string'
+    && ['gasto', 'ganho', 'investimento'].includes(l.tipo)
+    && Number.isSafeInteger(l.centavos) && l.centavos > 0
+    && typeof l.descricao === 'string'
+    && /^\d{4}-\d{2}-\d{2}$/.test(l.data);
+}
+
 // Lê um arquivo escolhido pelo usuário e confere se é um backup válido.
 // Devolve os dados e um resumo, mas ainda NÃO grava nada.
 export async function lerArquivoDeBackup(arquivo) {
@@ -86,8 +97,9 @@ export async function lerArquivoDeBackup(arquivo) {
   if (conteudo.versao > VERSAO_BACKUP) {
     throw new Error('Esse backup foi feito por uma versão mais nova do app.');
   }
-  // Backups antigos não têm "anotacoes": fica undefined, e as atuais são mantidas
-  const { itens, dias, config = [], anotacoes } = conteudo;
+  // Backups antigos não têm anotações nem finanças: ficam undefined, e o que
+  // estiver no aparelho é mantido
+  const { itens, dias, config = [], anotacoes, lancamentos, categorias } = conteudo;
   if (!Array.isArray(itens) || !Array.isArray(dias) || !Array.isArray(config)) {
     throw new Error('O backup está incompleto ou corrompido.');
   }
@@ -98,10 +110,23 @@ export async function lerArquivoDeBackup(arquivo) {
       && anotacoes.every(a => a && typeof a.id === 'string' && typeof a.texto === 'string' && typeof a.criadaEm === 'string'))) {
     throw new Error('As anotações do backup estão em formato inesperado.');
   }
+  // Lançamentos e categorias andam juntos: um depende do outro
+  const temFinancas = lancamentos !== undefined || categorias !== undefined;
+  if (temFinancas && !(Array.isArray(lancamentos) && lancamentos.every(lancamentoValido)
+      && Array.isArray(categorias) && categorias.length > 0
+      && categorias.every(c => c && typeof c.id === 'string' && typeof c.nome === 'string'))) {
+    throw new Error('As finanças do backup estão em formato inesperado.');
+  }
 
   return {
-    dados: { itens, dias, config: config.filter(r => r && typeof r.chave === 'string'), anotacoes },
-    resumo: { itens: itens.length, dias: dias.length, anotacoes: anotacoes?.length, exportadoEm: conteudo.exportadoEm },
+    dados: { itens, dias, config: config.filter(r => r && typeof r.chave === 'string'), anotacoes, lancamentos, categorias },
+    resumo: {
+      itens: itens.length,
+      dias: dias.length,
+      anotacoes: anotacoes?.length,
+      lancamentos: lancamentos?.length,
+      exportadoEm: conteudo.exportadoEm,
+    },
   };
 }
 

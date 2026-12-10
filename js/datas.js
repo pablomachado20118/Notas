@@ -49,6 +49,18 @@ export function somarDias(chave, quantidade) {
   return paraChave(data);
 }
 
+/*
+  Soma meses a uma chave. Se o mês de destino for mais curto, cai no último
+  dia dele: 31 de janeiro + 1 mês = 28 de fevereiro. "dia" é o dia desejado;
+  guardando o 31 original, março volta a cair no dia 31.
+*/
+export function somarMeses(chave, quantidade, dia = Number(chave.slice(8))) {
+  const [ano, mes] = chave.split('-').map(Number);
+  const destino = new Date(ano, mes - 1 + quantidade, 1, 12);
+  destino.setDate(Math.min(dia, diasNoMes(destino.getFullYear(), destino.getMonth())));
+  return paraChave(destino);
+}
+
 // "domingo, 7 de dezembro" (e o ano, se não for o ano atual)
 export function formatarLonga(chave) {
   const data = deChave(chave);
