@@ -66,6 +66,7 @@ export const ICONES = {
   editar: ['M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z', 'm13.5 6.5 4 4'],
   arquivar: ['M3.5 5h17v4h-17z', 'M5 9v10h14V9', 'M10 13h4'],
   restaurar: ['M4 12a8 8 0 1 0 2.4-5.7L4 8.5', 'M4 4v4.5h4.5'],
+  excluir: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v5', 'M14 11v5'],
 };
 
 // Mostra uma mensagem rápida na parte de baixo da tela

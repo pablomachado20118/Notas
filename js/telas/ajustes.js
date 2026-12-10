@@ -3,7 +3,10 @@
   vira e fazer backup (exportar/importar).
 */
 import { el, preencher, icone, ICONES, avisar } from '../ui.js';
-import { listarItens, guardarItem, novoId, pegarConfig, guardarConfig } from '../db.js';
+import {
+  listarItens, guardarItem, novoId, pegarConfig, guardarConfig,
+  contarDiasMarcados, excluirItemMantendoHistorico, excluirItemComHistorico,
+} from '../db.js';
 import { hoje, definirHoraVirada, obterHoraVirada } from '../datas.js';
 import {
   exportarBaixando, exportarCompartilhando, podeCompartilhar, lerArquivoDeBackup, aplicarBackup,
@@ -35,11 +38,12 @@ export async function criarAjustes() {
 
   // ================= Itens do checklist =================
   const secaoItens = el('section', { class: 'secao-ajustes' });
+  let arquivadosAbertos = false; // lembra se a lista de arquivados estava aberta
 
   async function desenharItens() {
     const todos = await listarItens();
     const ativos = todos.filter(item => !item.arquivadoEm);
-    const arquivados = todos.filter(item => item.arquivadoEm);
+    const arquivados = todos.filter(item => item.arquivadoEm && !item.excluidoEm);
 
     // Troca a posição de um item com o vizinho (para cima = -1, para baixo = +1)
     async function mover(indice, direcao) {
@@ -79,11 +83,16 @@ export async function criarAjustes() {
       ativos.length === 0 && el('p', { class: 'dica' }, 'Nenhum item ainda. Toque em "Novo item" para começar — por exemplo "Meditar" ou "Beber água" (com contador 0/3).'),
       el('div', { class: 'lista-ajustes' }, linhasAtivas),
       el('button', { class: 'botao largo', onclick: () => abrirJanelaItem(null, todos, desenharItens) }, '+ Novo item'),
-      arquivados.length > 0 && el('details', { class: 'arquivados' },
+      arquivados.length > 0 && el('details', {
+        class: 'arquivados',
+        open: arquivadosAbertos,
+        ontoggle: evento => { arquivadosAbertos = evento.target.open; },
+      },
         el('summary', {}, `Itens arquivados (${arquivados.length})`),
         el('div', { class: 'lista-ajustes' }, arquivados.map(item => el('div', { class: 'linha-ajuste' },
           el('span', { class: 'item-nome' }, item.nome, el('small', {}, descricao(item))),
           el('button', { class: 'botao-icone', 'aria-label': 'Restaurar', onclick: () => restaurar(item) }, icone(...ICONES.restaurar)),
+          el('button', { class: 'botao-icone perigo', 'aria-label': `Excluir ${item.nome}`, onclick: () => abrirJanelaExcluir(item, desenharItens) }, icone(...ICONES.excluir)),
         ))),
       ),
     );
@@ -203,6 +212,54 @@ export async function criarAjustes() {
   await Promise.all([desenharItens(), atualizarInfoBackup(), atualizarInfoArmazenamento(), atualizarSobre()]);
   raiz.append(secaoItens, secaoDia, secaoBackup, secaoSobre);
   return raiz;
+}
+
+// ================= Janela para excluir um item arquivado =================
+// O confirm() do navegador só tem dois botões (OK e Cancelar). Como aqui são
+// três escolhas, montamos a nossa própria janela com <dialog>.
+async function abrirJanelaExcluir(item, aoExcluir) {
+  const dias = await contarDiasMarcados(item.id);
+  const textoDias = dias === 1 ? '1 dia' : `${dias} dias`;
+
+  const janela = el('dialog');
+
+  async function excluir(operacao, mensagem) {
+    janela.close();
+    try {
+      await operacao();
+      avisar(mensagem);
+    } catch (erro) {
+      console.error(erro);
+      avisar('Não foi possível excluir. Nada foi alterado.');
+    }
+    await aoExcluir();
+  }
+
+  const manter = () => excluir(
+    () => excluirItemMantendoHistorico(item, hoje()),
+    'Item excluído. O histórico foi mantido.',
+  );
+
+  const apagar = () => {
+    // Segunda confirmação: esta opção não tem volta
+    const ok = confirm(`Apagar "${item.nome}" e as marcações dele em todos os dias?\n\nDias marcados: ${dias}\n\nIsso não pode ser desfeito.`);
+    if (!ok) return;
+    excluir(() => excluirItemComHistorico(item.id), 'Item e histórico apagados.');
+  };
+
+  janela.append(
+    el('h2', {}, `Excluir "${item.nome}"?`),
+    el('p', {}, dias === 0 ? 'Você nunca marcou este item.' : `Você marcou este item em ${textoDias}.`),
+    el('p', { class: 'dica' }, 'O que fazer com o histórico dele? Nas duas opções, o item não poderá mais ser restaurado.'),
+    el('div', { class: 'dialog-opcoes' },
+      el('button', { class: 'botao', onclick: manter }, 'Excluir e manter o histórico'),
+      el('button', { class: 'botao perigo', onclick: apagar }, 'Excluir e apagar o histórico'),
+      el('button', { class: 'botao secundario', autofocus: true, onclick: () => janela.close() }, 'Cancelar'),
+    ),
+  );
+  janela.addEventListener('close', () => janela.remove());
+  document.body.append(janela);
+  janela.showModal();
 }
 
 // ================= Janela para criar/editar um item =================

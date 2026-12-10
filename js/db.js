@@ -5,7 +5,9 @@
 
    • itens  → os itens do checklist que você cadastra uma vez
               { id, nome, tipo: 'simples' | 'contador', meta, ordem,
-                criadoEm: 'AAAA-MM-DD', arquivadoEm: null | 'AAAA-MM-DD' }
+                criadoEm: 'AAAA-MM-DD', arquivadoEm: null | 'AAAA-MM-DD',
+                excluidoEm: 'AAAA-MM-DD' (só existe se você excluiu o item
+                mantendo o histórico; ver excluirItemMantendoHistorico) }
 
    • dias   → um registro por dia
               { data: 'AAAA-MM-DD', sonho: '...', meuDia: '...',
@@ -133,6 +135,49 @@ export async function listarItens() {
 
 export function guardarItem(item) {
   return guardar('itens', item);
+}
+
+// Em quantos dias este item foi marcado pelo menos uma vez?
+export async function contarDiasMarcados(idDoItem) {
+  const dias = await listar('dias');
+  return dias.filter(dia => dia.checklist?.[idDoItem]?.valor > 0).length;
+}
+
+/*
+  Excluir MANTENDO o histórico: o cadastro não é apagado de verdade, só
+  ganha a marca "excluidoEm" e deixa de aparecer em Ajustes. Precisamos
+  guardá-lo porque os dias antigos só têm o código do item; é no cadastro
+  que está o nome dele.
+*/
+export function excluirItemMantendoHistorico(item, data) {
+  return guardarItem({ ...item, excluidoEm: data });
+}
+
+/*
+  Excluir APAGANDO o histórico: remove o cadastro e as marcações deste item
+  em todos os dias. O resto de cada dia (sonho, texto, outros itens) fica igual.
+
+  Tudo acontece numa única transação: ou dá tudo certo, ou nada é alterado.
+*/
+export async function excluirItemComHistorico(idDoItem) {
+  const banco = await abrirBanco();
+  const transacao = banco.transaction(['itens', 'dias'], 'readwrite');
+  transacao.objectStore('itens').delete(idDoItem);
+
+  // Um "cursor" percorre os registros um por um, como um dedo descendo a lista
+  const percorrer = transacao.objectStore('dias').openCursor();
+  percorrer.onsuccess = () => {
+    const cursor = percorrer.result;
+    if (!cursor) return; // acabaram os dias
+    const dia = cursor.value;
+    if (dia.checklist && idDoItem in dia.checklist) {
+      delete dia.checklist[idDoItem];
+      cursor.update(dia);
+    }
+    cursor.continue();
+  };
+
+  return esperarTransacao(transacao);
 }
 
 // Cria um código único para cada item novo

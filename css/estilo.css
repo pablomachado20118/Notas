@@ -311,6 +311,8 @@ body.teclado-aberto .abas { display: none; }
 .linha-ajuste .botao-icone { width: 40px; height: 40px; }
 .linha-ajuste .botao-icone svg { width: 20px; height: 20px; }
 .linha-ajuste .botao-icone:disabled { opacity: .25; }
+.linha-ajuste .botao-icone.perigo { color: var(--vermelho); }
+.arquivados .linha-ajuste .botao-icone { width: 48px; height: 48px; }
 
 details.arquivados summary { padding: 8px 4px; color: var(--texto-suave); font-size: .9rem; cursor: pointer; }
 details.arquivados .lista-ajustes { margin-top: 6px; }
@@ -349,3 +351,7 @@ dialog h2 { margin: 0 0 16px; font-size: 1.2rem; }
 .opcoes-tipo input { accent-color: var(--destaque); }
 .opcoes-tipo label:has(input:checked) { border-color: var(--destaque); color: var(--destaque); }
 .dialog-botoes { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+/* Botões um embaixo do outro, largos, fáceis de acertar com o dedo */
+.dialog-opcoes { display: grid; gap: 10px; margin-top: 18px; }
+.dialog-opcoes .botao { min-height: 52px; }
+dialog h2, dialog p { overflow-wrap: anywhere; } /* nomes compridos não vazam da janela */

@@ -102,6 +102,8 @@ desinstalar apaga os dados.
 
 ### Versões
 
+- **1.1**: botão para excluir itens arquivados do checklist, escolhendo manter ou
+  apagar o histórico do item. A versão passa a aparecer em Ajustes → Sobre.
 - **1.0**: primeira versão. Sonho, checklist (com contadores), meu dia, histórico
   em calendário, backup em JSON e funcionamento offline.
 
@@ -160,6 +162,9 @@ Meu-diario/
   um dia novo simplesmente ainda não tem marcações.
 - **Itens removidos são arquivados**, não apagados, para o histórico continuar
   mostrando o nome certo. Dá para restaurar em Ajustes.
+- **Itens arquivados podem ser excluídos** de dois jeitos: *mantendo o histórico* (o
+  cadastro fica escondido, com a marca `excluidoEm`, só para o histórico saber o nome)
+  ou *apagando o histórico* (o cadastro e as marcações somem de todos os dias).
 - **O dia vira às 4h** (dá para mudar em Ajustes). Escrever à 0h30 ainda conta para o
   dia anterior.
 - **O app abre na tela da hora**: de manhã no Sonho, à noite no Meu dia e no resto do
