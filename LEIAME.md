@@ -102,6 +102,10 @@ desinstalar apaga os dados.
 
 ### Versões
 
+- **1.2**: anotações rápidas. Botão "+" em todas as telas, lista de pendentes, concluir
+  com "Desfazer" e opção de mandar a anotação para o checklist de um dia. O banco de
+  dados passou para a versão 2 (só ganhou uma gaveta nova). Correção: o campo "Quantas
+  vezes por dia?" não aparece mais em itens do tipo "Marcar".
 - **1.1**: botão para excluir itens arquivados do checklist, escolhendo manter ou
   apagar o histórico do item. A versão passa a aparecer em Ajustes → Sobre.
 - **1.0**: primeira versão. Sonho, checklist (com contadores), meu dia, histórico
@@ -146,6 +150,7 @@ Meu-diario/
 │       ├── texto.js      ← editor do Sonho e do Meu dia (salva sozinho)
 │       ├── checklist.js  ← itens do dia (marcar e contador)
 │       ├── historico.js  ← calendário + dia escolhido
+│       ├── anotacoes.js  ← anotações rápidas e itens com data marcada
 │       └── ajustes.js    ← cadastro de itens, hora da virada, backup
 └── icones/               ← ícone do app (SVG + PNG 192 e 512)
 ```
@@ -156,6 +161,7 @@ Meu-diario/
 |----------|--------------|---------|
 | `itens`  | Itens do checklist cadastrados | `{ nome: "Beber água", tipo: "contador", meta: 3 }` |
 | `dias`   | Um registro por dia | `{ data: "2026-12-07", sonho: "...", meuDia: "...", checklist: { idDoItem: { valor: 2, meta: 3 } } }` |
+| `anotacoes` | Anotações rápidas pendentes | `{ texto: "ver a prova", criadaEm: "..." }` |
 | `config` | Ajustes | `{ chave: "horaVirada", valor: 4 }` |
 
 - **O checklist "zera" todo dia** porque as marcações ficam no registro *do dia*;
@@ -165,6 +171,8 @@ Meu-diario/
 - **Itens arquivados podem ser excluídos** de dois jeitos: *mantendo o histórico* (o
   cadastro fica escondido, com a marca `excluidoEm`, só para o histórico saber o nome)
   ou *apagando o histórico* (o cadastro e as marcações somem de todos os dias).
+- **Uma anotação mandada para um dia** vira um item com `dataUnica`: ele só aparece no
+  checklist daquele dia. Enquanto não for feito, fica também em *Anotações → Com data marcada*.
 - **O dia vira às 4h** (dá para mudar em Ajustes). Escrever à 0h30 ainda conta para o
   dia anterior.
 - **O app abre na tela da hora**: de manhã no Sonho, à noite no Meu dia e no resto do

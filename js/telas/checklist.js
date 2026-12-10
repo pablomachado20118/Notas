@@ -18,12 +18,14 @@ import { hoje } from '../datas.js';
   Quais itens aparecem num determinado dia?
    • os que já existiam naquele dia e ainda não estavam arquivados;
    • nos dias passados, também qualquer item que tenha sido marcado
-     naquele dia (mesmo que hoje esteja arquivado).
+     naquele dia (mesmo que hoje esteja arquivado);
+   • os itens únicos (que vieram de uma anotação), só no dia deles.
   Usado também pelo calendário do Histórico.
 */
 export function itensDoDia(itens, dia, data) {
   const ehPassado = data < hoje();
   return itens.filter(item => {
+    if (item.dataUnica) return item.dataUnica === data;
     const existia = item.criadoEm <= data && (!item.arquivadoEm || data < item.arquivadoEm);
     const registro = dia.checklist[item.id];
     return existia || (ehPassado && registro && registro.valor > 0);
@@ -96,7 +98,7 @@ export async function criarChecklist({ data, compacto = false, aoMudar }) {
       // Item simples: a linha inteira é um botão
       const linha = el('button', { class: 'item', role: 'checkbox' },
         marcador,
-        el('span', { class: 'item-nome' }, item.nome),
+        el('span', { class: 'item-nome' }, item.nome, item.dataUnica && el('small', {}, 'Só neste dia')),
       );
       const atualizar = () => {
         const feito = estaFeito(item);

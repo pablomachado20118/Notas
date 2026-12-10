@@ -18,7 +18,7 @@
 
   Obs.: seus textos NÃO ficam aqui; eles ficam no IndexedDB.
 */
-const VERSAO = '1.1';
+const VERSAO = '1.2';
 const NOME_CACHE = `meu-diario-${VERSAO}`;
 
 const ARQUIVOS = [
@@ -35,6 +35,7 @@ const ARQUIVOS = [
   './js/telas/checklist.js',
   './js/telas/historico.js',
   './js/telas/ajustes.js',
+  './js/telas/anotacoes.js',
   './icones/icone.svg',
   './icones/icone-192.png',
   './icones/icone-512.png',
@@ -48,7 +49,9 @@ const DESENVOLVENDO = ['localhost', '127.0.0.1'].includes(self.location.hostname
 self.addEventListener('install', evento => {
   evento.waitUntil(
     caches.open(NOME_CACHE)
-      .then(cache => cache.addAll(ARQUIVOS))
+      // cache: 'reload' = baixar do site de verdade, sem aproveitar cópias que o
+      // navegador guardou há poucos minutos. Evita misturar arquivos de duas versões.
+      .then(cache => cache.addAll(ARQUIVOS.map(arquivo => new Request(arquivo, { cache: 'reload' }))))
       .then(() => self.skipWaiting()), // ativa a versão nova sem esperar
   );
 });

@@ -5,15 +5,19 @@
   exportado fica assim (resumido):
     {
       "app": "meu-diario",
-      "versao": 1,
+      "versao": 2,
       "exportadoEm": "2026-12-07T21:30:00.000Z",
-      "itens": [...], "dias": [...], "config": [...]
+      "itens": [...], "dias": [...], "config": [...], "anotacoes": [...]
     }
+
+  Versões do backup:
+    1 → itens, dias, config
+    2 → + anotacoes (backups da versão 1 continuam podendo ser importados)
 */
 import { lerTudo, substituirTudo, guardarConfig } from './db.js';
 import { hoje } from './datas.js';
 
-const VERSAO_BACKUP = 1;
+const VERSAO_BACKUP = 2;
 
 // Monta o arquivo de backup (um "Blob" é um arquivo na memória)
 async function montarArquivo() {
@@ -82,17 +86,22 @@ export async function lerArquivoDeBackup(arquivo) {
   if (conteudo.versao > VERSAO_BACKUP) {
     throw new Error('Esse backup foi feito por uma versão mais nova do app.');
   }
-  const { itens, dias, config = [] } = conteudo;
+  // Backups antigos não têm "anotacoes": fica undefined, e as atuais são mantidas
+  const { itens, dias, config = [], anotacoes } = conteudo;
   if (!Array.isArray(itens) || !Array.isArray(dias) || !Array.isArray(config)) {
     throw new Error('O backup está incompleto ou corrompido.');
   }
   if (!itens.every(i => i && typeof i.id === 'string') || !dias.every(d => d && /^\d{4}-\d{2}-\d{2}$/.test(d.data))) {
     throw new Error('O backup tem dados em formato inesperado.');
   }
+  if (anotacoes !== undefined && !(Array.isArray(anotacoes)
+      && anotacoes.every(a => a && typeof a.id === 'string' && typeof a.texto === 'string' && typeof a.criadaEm === 'string'))) {
+    throw new Error('As anotações do backup estão em formato inesperado.');
+  }
 
   return {
-    dados: { itens, dias, config: config.filter(r => r && typeof r.chave === 'string') },
-    resumo: { itens: itens.length, dias: dias.length, exportadoEm: conteudo.exportadoEm },
+    dados: { itens, dias, config: config.filter(r => r && typeof r.chave === 'string'), anotacoes },
+    resumo: { itens: itens.length, dias: dias.length, anotacoes: anotacoes?.length, exportadoEm: conteudo.exportadoEm },
   };
 }
 

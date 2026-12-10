@@ -1,13 +1,15 @@
 /*
   db.js — salvar e ler dados no IndexedDB (o banco de dados do navegador).
 
-  O banco "meu-diario" tem três "gavetas" (no IndexedDB se chamam object stores):
+  O banco "meu-diario" tem quatro "gavetas" (no IndexedDB se chamam object stores):
 
    • itens  → os itens do checklist que você cadastra uma vez
               { id, nome, tipo: 'simples' | 'contador', meta, ordem,
                 criadoEm: 'AAAA-MM-DD', arquivadoEm: null | 'AAAA-MM-DD',
                 excluidoEm: 'AAAA-MM-DD' (só existe se você excluiu o item
-                mantendo o histórico; ver excluirItemMantendoHistorico) }
+                mantendo o histórico; ver excluirItemMantendoHistorico),
+                dataUnica: 'AAAA-MM-DD' (só existe nos itens que vieram de uma
+                anotação e valem para um dia só) }
 
    • dias   → um registro por dia
               { data: 'AAAA-MM-DD', sonho: '...', meuDia: '...',
@@ -15,13 +17,23 @@
 
    • config → ajustes do app, ex.: { chave: 'horaVirada', valor: 4 }
 
+   • anotacoes → as anotações rápidas pendentes (desde a versão 2 do banco)
+              { id, texto, criadaEm }
+
   O IndexedDB funciona com "eventos" (onsuccess, onerror). Para ficar
   mais simples de usar, as funções abaixo devolvem Promises, então nas
   outras partes do app basta escrever: const dia = await pegarDia(...)
 */
 
 const NOME_BANCO = 'meu-diario';
-const VERSAO_BANCO = 1; // aumente se um dia precisar mudar a estrutura
+/*
+  Versão da ESTRUTURA do banco (não é a versão do app). Quando ela aumenta,
+  o navegador chama onupgradeneeded, onde criamos só o que ainda falta.
+  As gavetas que já existem, e tudo dentro delas, ficam como estão.
+    1 → itens, dias, config
+    2 → + anotacoes
+*/
+const VERSAO_BANCO = 2;
 
 let promessaBanco = null;
 
@@ -37,10 +49,29 @@ function abrirBanco() {
         if (!banco.objectStoreNames.contains('itens')) banco.createObjectStore('itens', { keyPath: 'id' });
         if (!banco.objectStoreNames.contains('dias')) banco.createObjectStore('dias', { keyPath: 'data' });
         if (!banco.objectStoreNames.contains('config')) banco.createObjectStore('config', { keyPath: 'chave' });
+        if (!banco.objectStoreNames.contains('anotacoes')) banco.createObjectStore('anotacoes', { keyPath: 'id' });
       };
 
-      pedido.onsuccess = () => resolver(pedido.result);
-      pedido.onerror = () => rejeitar(pedido.error);
+      // O app antigo ainda está aberto em outro lugar e segura o banco.
+      // A atualização espera; o app.js mostra um aviso pedindo para fechar.
+      // (Se a outra aba estiver "dormindo", o navegador não chama onblocked;
+      // por isso também avisamos se o banco demorar 3 segundos para abrir.)
+      const avisarOcupado = () => window.dispatchEvent(new Event('banco-ocupado'));
+      const demora = setTimeout(avisarOcupado, 3000);
+      pedido.onblocked = avisarOcupado;
+
+      pedido.onsuccess = () => {
+        clearTimeout(demora);
+        const banco = pedido.result;
+        // Se um dia uma versão mais nova precisar atualizar o banco, soltamos ele
+        banco.onversionchange = () => { banco.close(); promessaBanco = null; };
+        resolver(banco);
+      };
+      pedido.onerror = () => {
+        clearTimeout(demora);
+        promessaBanco = null;
+        rejeitar(pedido.error);
+      };
     });
   }
   return promessaBanco;
@@ -80,6 +111,13 @@ export async function guardar(gaveta, objeto) {
   const banco = await abrirBanco();
   const transacao = banco.transaction(gaveta, 'readwrite');
   transacao.objectStore(gaveta).put(objeto); // put = cria ou substitui
+  return esperarTransacao(transacao);
+}
+
+export async function apagar(gaveta, chave) {
+  const banco = await abrirBanco();
+  const transacao = banco.transaction(gaveta, 'readwrite');
+  transacao.objectStore(gaveta).delete(chave);
   return esperarTransacao(transacao);
 }
 
@@ -127,10 +165,11 @@ export async function atualizarDia(data, mudar) {
 
 // ---------- Itens do checklist ----------
 
-// Todos os itens (inclusive arquivados), em ordem
+// Todos os itens (inclusive arquivados), em ordem: primeiro os fixos,
+// depois os que valem para um dia só
 export async function listarItens() {
   const itens = await listar('itens');
-  return itens.sort((a, b) => a.ordem - b.ordem);
+  return itens.sort((a, b) => Boolean(a.dataUnica) - Boolean(b.dataUnica) || a.ordem - b.ordem);
 }
 
 export function guardarItem(item) {
@@ -186,6 +225,87 @@ export function novoId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
+// ---------- Anotações rápidas ----------
+
+// As pendentes, da mais nova para a mais antiga
+export async function listarAnotacoes() {
+  const anotacoes = await listar('anotacoes');
+  return anotacoes.sort((a, b) => b.criadaEm.localeCompare(a.criadaEm));
+}
+
+export function guardarAnotacao(anotacao) {
+  return guardar('anotacoes', anotacao);
+}
+
+export function apagarAnotacao(id) {
+  return apagar('anotacoes', id);
+}
+
+/*
+  Manda uma anotação para o checklist de um dia: cria o item e tira a
+  anotação da caixa de entrada na MESMA transação. Assim ela nunca some
+  no meio do caminho nem fica nos dois lugares.
+*/
+export async function mandarAnotacaoParaDia(anotacao, data) {
+  const banco = await abrirBanco();
+  const transacao = banco.transaction(['anotacoes', 'itens'], 'readwrite');
+  const itens = transacao.objectStore('itens');
+
+  const leitura = itens.getAll();
+  leitura.onsuccess = () => {
+    const maiorOrdem = Math.max(-1, ...leitura.result.map(item => item.ordem));
+    itens.put({
+      id: anotacao.id,
+      nome: anotacao.texto,
+      tipo: 'simples',
+      meta: 1,
+      ordem: maiorOrdem + 1,
+      criadoEm: data,
+      arquivadoEm: null,
+      dataUnica: data,
+      anotadoEm: anotacao.criadaEm, // para voltar ao mesmo lugar da lista, se for devolvida
+    });
+    transacao.objectStore('anotacoes').delete(anotacao.id);
+  };
+  return esperarTransacao(transacao);
+}
+
+// O caminho contrário: o item com data volta a ser uma anotação.
+// Se ele já tinha sido marcado naquele dia, a marcação também sai.
+export async function devolverParaAnotacoes(item) {
+  const banco = await abrirBanco();
+  const transacao = banco.transaction(['anotacoes', 'itens', 'dias'], 'readwrite');
+  const dias = transacao.objectStore('dias');
+  const leitura = dias.get(item.dataUnica);
+  leitura.onsuccess = () => {
+    const dia = leitura.result;
+    if (!dia?.checklist?.[item.id]) return;
+    delete dia.checklist[item.id];
+    dias.put(dia);
+  };
+  transacao.objectStore('itens').delete(item.id);
+  transacao.objectStore('anotacoes').put({
+    id: item.id,
+    texto: item.nome,
+    criadaEm: item.anotadoEm || new Date().toISOString(),
+  });
+  return esperarTransacao(transacao);
+}
+
+export function mudarDataDoItem(item, data) {
+  return guardarItem({ ...item, criadoEm: data, dataUnica: data });
+}
+
+// Itens com data marcada que ainda não foram feitos, do mais antigo ao mais distante
+export async function listarItensComData() {
+  const itens = (await listarItens()).filter(item => item.dataUnica);
+  if (itens.length === 0) return [];
+  const dias = Object.fromEntries((await listar('dias')).map(dia => [dia.data, dia]));
+  return itens
+    .filter(item => !(dias[item.dataUnica]?.checklist?.[item.id]?.valor > 0))
+    .sort((a, b) => a.dataUnica.localeCompare(b.dataUnica));
+}
+
 // ---------- Ajustes ----------
 
 export async function pegarConfig(chave, valorPadrao) {
@@ -201,23 +321,29 @@ export function guardarConfig(chave, valor) {
 
 // Lê tudo do banco (para exportar)
 export async function lerTudo() {
-  const [itens, dias, config] = await Promise.all([listar('itens'), listar('dias'), listar('config')]);
-  return { itens, dias, config };
+  const [itens, dias, config, anotacoes] = await Promise.all([
+    listar('itens'), listar('dias'), listar('config'), listar('anotacoes'),
+  ]);
+  return { itens, dias, config, anotacoes };
 }
 
 // Apaga tudo e grava os dados recebidos (para importar).
 // Usa uma única transação: se der erro no meio, nada é alterado.
-export async function substituirTudo({ itens, dias, config }) {
+// Uma gaveta que não veio nos dados (ex.: backup antigo, de antes das
+// anotações existirem) não é tocada.
+export async function substituirTudo(dados) {
+  const nomes = ['itens', 'dias', 'config', 'anotacoes'].filter(nome => dados[nome]);
   const banco = await abrirBanco();
-  const transacao = banco.transaction(['itens', 'dias', 'config'], 'readwrite');
-  const gavetas = {
-    itens: transacao.objectStore('itens'),
-    dias: transacao.objectStore('dias'),
-    config: transacao.objectStore('config'),
-  };
-  for (const gaveta of Object.values(gavetas)) gaveta.clear();
-  itens.forEach(item => gavetas.itens.put(item));
-  dias.forEach(dia => gavetas.dias.put(dia));
-  config.forEach(registro => gavetas.config.put(registro));
+  const transacao = banco.transaction(nomes, 'readwrite');
+  try {
+    for (const nome of nomes) {
+      const gaveta = transacao.objectStore(nome);
+      gaveta.clear();
+      dados[nome].forEach(registro => gaveta.put(registro));
+    }
+  } catch (erro) {
+    transacao.abort(); // um registro inválido: desfaz tudo, inclusive o clear()
+    throw erro;
+  }
   return esperarTransacao(transacao);
 }

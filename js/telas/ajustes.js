@@ -42,7 +42,8 @@ export async function criarAjustes() {
 
   async function desenharItens() {
     const todos = await listarItens();
-    const ativos = todos.filter(item => !item.arquivadoEm);
+    // Itens únicos de um dia (dataUnica) ficam na tela de Anotações, não aqui
+    const ativos = todos.filter(item => !item.arquivadoEm && !item.dataUnica);
     const arquivados = todos.filter(item => item.arquivadoEm && !item.excluidoEm);
 
     // Troca a posição de um item com o vizinho (para cima = -1, para baixo = +1)
@@ -173,8 +174,11 @@ export async function criarAjustes() {
       const quando = resumo.exportadoEm ? new Date(resumo.exportadoEm).toLocaleString('pt-BR') : 'data desconhecida';
       const ok = confirm(
         `Importar este backup?\n\n` +
-        `• Feito em: ${quando}\n• ${resumo.dias} dia(s) registrados\n• ${resumo.itens} item(ns) de checklist\n\n` +
-        `ATENÇÃO: isso SUBSTITUI todos os dados atuais deste aparelho. ` +
+        `• Feito em: ${quando}\n• ${resumo.dias} dia(s) registrados\n• ${resumo.itens} item(ns) de checklist\n` +
+        (resumo.anotacoes === undefined
+          ? '• Backup antigo, sem anotações: as atuais serão mantidas\n\n'
+          : `• ${resumo.anotacoes} anotação(ões) pendente(s)\n\n`) +
+        `ATENÇÃO: isso SUBSTITUI os dados atuais deste aparelho. ` +
         `Se estiver em dúvida, cancele e exporte um backup antes.`,
       );
       if (!ok) return;

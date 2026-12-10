@@ -18,6 +18,7 @@ import { criarEditorTexto, salvarPendentes } from './telas/texto.js';
 import { criarChecklist } from './telas/checklist.js';
 import { criarHistorico, reiniciarHistorico } from './telas/historico.js';
 import { criarAjustes } from './telas/ajustes.js';
+import { criarAnotacoes, abrirJanelaAnotacao, contarPendencias } from './telas/anotacoes.js';
 
 // ---------- As telas do app ----------
 const TELAS = {
@@ -48,6 +49,11 @@ const TELAS = {
     subtitulo: 'Toque num dia para ver ou editar',
     criar: () => criarHistorico(),
   },
+  anotacoes: {
+    titulo: 'Anotações',
+    subtitulo: 'Ideias e tarefas para depois',
+    criar: () => criarAnotacoes(),
+  },
   ajustes: {
     titulo: 'Ajustes',
     subtitulo: 'Itens, backup e preferências',
@@ -77,6 +83,7 @@ async function mostrarTela(nome) {
   for (const aba of document.querySelectorAll('.aba')) {
     aba.classList.toggle('ativa', aba.dataset.tela === nome);
   }
+  atualizarContador();
 
   try {
     const elemento = await tela.criar();
@@ -91,6 +98,16 @@ async function mostrarTela(nome) {
       el('p', { class: 'dica' }, String(erro && erro.message || erro)),
     ));
   }
+}
+
+// O número em cima do ícone de anotações
+async function atualizarContador() {
+  const quantas = await contarPendencias().catch(() => 0);
+  const contador = document.getElementById('contador-anotacoes');
+  contador.textContent = quantas > 99 ? '99+' : quantas;
+  contador.hidden = quantas === 0;
+  document.getElementById('botao-anotacoes').setAttribute('aria-label',
+    quantas === 0 ? 'Anotações' : `Anotações, ${quantas} pendente${quantas === 1 ? '' : 's'}`);
 }
 
 // Qual tela abrir primeiro, conforme a hora:
@@ -118,10 +135,25 @@ function configurarNavegacao() {
     });
   }
 
-  // Ajustes CRIA histórico: o "voltar" do Android volta para a aba anterior
-  document.getElementById('botao-ajustes').addEventListener('click', () => {
-    if (telaDoEndereco() === 'ajustes') history.back();
-    else location.hash = '#ajustes';
+  // Anotações e Ajustes CRIAM histórico: o "voltar" do Android volta para a
+  // aba anterior. De uma para a outra, só trocamos (não empilha).
+  const telasDoTopo = ['anotacoes', 'ajustes'];
+  for (const nome of telasDoTopo) {
+    document.getElementById(`botao-${nome}`).addEventListener('click', () => {
+      const atual = telaDoEndereco();
+      if (atual === nome) history.back();
+      else if (telasDoTopo.includes(atual)) location.replace('#' + nome);
+      else location.hash = '#' + nome;
+    });
+  }
+
+  document.getElementById('botao-anotar').addEventListener('click', () => abrirJanelaAnotacao());
+
+  // Uma anotação mudou (ver anotacoes.js): atualiza o número no topo e, se
+  // um item do checklist foi criado ou removido, a tela que mostra o checklist
+  window.addEventListener('anotacoes-mudaram', evento => {
+    atualizarContador();
+    if (evento.detail.checklist && ['checklist', 'historico'].includes(telaAtual)) mostrarTela(telaAtual);
   });
 
   // Sempre que o "#" mudar, mostramos a tela correspondente
@@ -156,6 +188,14 @@ function detectarTeclado() {
 
 // ---------- Início ----------
 async function iniciar() {
+  // O banco precisa ser atualizado, mas o app antigo está aberto em outro lugar
+  window.addEventListener('banco-ocupado', () => {
+    conteudo.replaceChildren(el('div', { class: 'estado-vazio' },
+      el('p', {}, 'O app está sendo atualizado.'),
+      el('p', {}, 'Feche as outras janelas e abas do Meu Diário para continuar. Seus dados estão guardados.'),
+    ));
+  });
+
   try {
     definirHoraVirada(await pegarConfig('horaVirada', 4));
   } catch (erro) {

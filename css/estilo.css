@@ -58,10 +58,12 @@ body[data-tela="sonho"]     { --destaque: var(--roxo); }
 body[data-tela="checklist"] { --destaque: var(--verde); }
 body[data-tela="meudia"]    { --destaque: var(--laranja); }
 body[data-tela="historico"],
+body[data-tela="anotacoes"],
 body[data-tela="ajustes"]   { --destaque: var(--anil); }
 
 /* ---------- 2. Estrutura ---------- */
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* "escondido" vale mais que qualquer outro display */
 
 html, body { margin: 0; height: 100%; }
 
@@ -103,7 +105,18 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor;
   background: transparent; color: var(--texto-suave);
 }
 .botao-icone:active { background: var(--borda); }
+body[data-tela="anotacoes"] #botao-anotacoes,
 body[data-tela="ajustes"] #botao-ajustes { color: var(--destaque); background: color-mix(in srgb, var(--destaque) 14%, transparent); }
+
+/* Número de pendências em cima do ícone de anotações */
+#botao-anotacoes { position: relative; }
+.contador-topo {
+  position: absolute; top: 2px; right: 0;
+  min-width: 19px; height: 19px; padding: 0 5px;
+  border-radius: 99px;
+  background: var(--vermelho); color: var(--fundo);
+  font-size: .72rem; font-weight: 700; line-height: 19px; text-align: center;
+}
 
 #conteudo {
   overflow-y: auto;
@@ -113,7 +126,8 @@ body[data-tela="ajustes"] #botao-ajustes { color: var(--destaque); background: c
 
 .abas {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr); /* 4 abas + o botão "+" no meio */
+  position: relative; z-index: 2;        /* o "+" fica por cima do conteúdo */
   background: var(--cartao);
   border-top: 1px solid var(--borda);
   padding: 6px 6px calc(env(safe-area-inset-bottom) + 6px);
@@ -132,6 +146,18 @@ body[data-tela="ajustes"] #botao-ajustes { color: var(--destaque); background: c
 }
 .aba.ativa { color: var(--destaque); font-weight: 650; }
 .aba.ativa svg { background: color-mix(in srgb, var(--destaque) 16%, transparent); }
+
+.botao-anotar {
+  justify-self: center;
+  width: 58px; height: 58px;
+  margin-top: -24px; /* sobe para fora da barra, por isso parece flutuar */
+  display: grid; place-items: center;
+  border: 4px solid var(--fundo); border-radius: 50%;
+  background: var(--destaque); color: #fff;
+}
+.botao-anotar svg { width: 28px; height: 28px; stroke-width: 2.4; }
+.botao-anotar:active { filter: brightness(.9); }
+@media (prefers-color-scheme: dark) { .botao-anotar { color: #16141d; } }
 
 /* Com o teclado aberto, escondemos as abas para sobrar espaço para escrever */
 body.teclado-aberto .abas { display: none; }
@@ -156,6 +182,7 @@ body.teclado-aberto .abas { display: none; }
 .botao:active { filter: brightness(.92); }
 .botao.secundario { background: color-mix(in srgb, var(--destaque) 14%, transparent); color: var(--destaque); }
 .botao.perigo { background: color-mix(in srgb, var(--vermelho) 14%, transparent); color: var(--vermelho); }
+.botao.discreto { background: none; color: var(--texto-suave); }
 .botao.largo { width: 100%; }
 
 .campo { display: grid; gap: 6px; margin-bottom: 14px; }
@@ -320,10 +347,42 @@ details.arquivados .lista-ajustes { margin-top: 6px; }
 .botoes-linha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .info-backup { margin: 0 0 12px; font-size: .92rem; }
 
+/* ---------- 4e. Anotações rápidas ---------- */
+.linha-anotacao {
+  display: flex; align-items: center;
+  min-height: 60px; padding: 4px 6px; width: 100%;
+  background: var(--cartao); border: 1px solid var(--borda);
+  border-radius: 14px;
+}
+.linha-anotacao .botao-icone { flex: none; width: 48px; height: 48px; color: var(--destaque); }
+.botao-concluir { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: none; background: none; }
+.botao-concluir .marcador { border-color: var(--texto-suave); }
+.botao-concluir:active .marcador { background: var(--verde); border-color: var(--verde); }
+.texto-anotacao {
+  flex: 1; min-width: 0; min-height: 48px; padding: 6px 4px;
+  border: none; background: none; text-align: left;
+  overflow-wrap: anywhere;
+}
+.linha-anotacao.com-data { padding: 10px 12px 10px 16px; text-align: left; }
+.linha-anotacao.com-data .item-nome { font-size: 1rem; min-width: 0; overflow-wrap: anywhere; }
+.linha-anotacao.com-data svg { flex: none; width: 20px; height: 20px; color: var(--texto-suave); }
+.item-nome small.atrasado { color: var(--vermelho); font-weight: 600; }
+
+.campo-anotacao {
+  width: 100%; padding: 12px 14px; margin-bottom: 8px;
+  border: 1.5px solid var(--borda); border-radius: 12px;
+  background: var(--fundo); font-size: 1.05rem; resize: none;
+}
+.campo-anotacao:focus { outline: none; border-color: var(--destaque); }
+.trecho { margin: 0; color: var(--texto-suave); }
+.escolher-data { margin: 18px 0 6px; }
+
 /* ---------- 5. Aviso rápido e janelas ---------- */
 .aviso {
-  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 92px);
+  position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 98px);
   transform: translate(-50%, 20px);
+  display: flex; align-items: center; gap: 8px;
+  width: max-content;
   max-width: calc(100% - 32px);
   padding: 12px 18px; border-radius: 14px;
   background: var(--texto); color: var(--fundo);
@@ -333,6 +392,12 @@ details.arquivados .lista-ajustes { margin-top: 6px; }
   z-index: 10;
 }
 .aviso.visivel { opacity: 1; transform: translate(-50%, 0); }
+.aviso button {
+  min-height: 48px; margin: -10px -14px -10px 0; padding: 0 14px;
+  border: none; background: none; color: inherit;
+  font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
+.aviso.visivel button { pointer-events: auto; } /* só dá para tocar enquanto aparece */
 
 dialog {
   width: min(92vw, 420px);
