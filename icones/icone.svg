@@ -1,17 +1,67 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Ícone do app: lua crescente e estrela sobre fundo roxo -->
+  <!-- Brasão do app, desenho original: carnotauro em cima, tubarão embaixo.
+       Os PNG desta pasta são este mesmo desenho sobre fundo escuro. -->
   <defs>
-    <linearGradient id="fundo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#7d6de3"/>
-      <stop offset="1" stop-color="#4b3ba8"/>
-    </linearGradient>
-    <mask id="recorte">
-      <rect width="512" height="512" fill="#fff"/>
-      <circle cx="304" cy="212" r="112" fill="#000"/>
-    </mask>
+    <linearGradient id="aro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4e7ea"/><stop offset=".3" stop-color="#70757d"/><stop offset=".55" stop-color="#b9bec5"/><stop offset="1" stop-color="#3c3f45"/></linearGradient>
+    <radialGradient id="sangue" cx=".62" cy=".45" r=".75"><stop offset="0" stop-color="#d4202e"/><stop offset=".55" stop-color="#8c101b"/><stop offset="1" stop-color="#3a060b"/></radialGradient>
+    <linearGradient id="abismo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34373e"/><stop offset="1" stop-color="#060608"/></linearGradient>
+    <linearGradient id="chifre" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#2a2522"/><stop offset=".6" stop-color="#8d8070"/><stop offset="1" stop-color="#f3ead8"/></linearGradient>
+    <clipPath id="campo"><path d="M256 48 434 92V250C434 358 353 426 256 466 159 426 78 358 78 250V92Z"/></clipPath>
   </defs>
-  <rect width="512" height="512" fill="url(#fundo)"/>
-  <circle cx="238" cy="270" r="128" fill="#fff6df" mask="url(#recorte)"/>
-  <path d="M338 146 L350 178 L382 190 L350 202 L338 234 L326 202 L294 190 L326 178 Z" fill="#fff6df"/>
-  <circle cx="392" cy="262" r="9" fill="#fff6df" opacity=".85"/>
+  <path d="M256 16 464 68V250C464 380 369 454 256 498 143 454 48 380 48 250V68Z" fill="url(#aro)"/>
+  <path d="M256 39 443 86V250C443 365 357 433 256 475 155 433 69 365 69 250V86Z" fill="#08080a"/>
+  <g clip-path="url(#campo)">
+    <rect width="512" height="310" fill="url(#sangue)"/>
+    <rect y="304" width="512" height="210" fill="url(#abismo)"/>
+
+    <!-- CARNOTAURO -->
+    <g transform="translate(14 17) scale(.95)">
+    <path fill="url(#chifre)" d="M268 112C266 88 282 66 318 56 308 74 308 94 318 114Z"/>
+    <!-- pescoço com espinhos -->
+    <path fill="#565b63" d="M50 312 72 244 60 226 88 216 80 190 108 184 104 158 134 158 136 132 164 138 192 118 232 160 214 240 236 312Z"/>
+    <path fill="#3d4148" d="M50 312 72 244 108 184 136 158 150 190 126 236 134 312Z"/>
+    <!-- boca por dentro -->
+    <path fill="#1d0306" d="M222 226 392 200 378 262 300 282 232 262Z"/>
+    <path fill="#a01522" d="M252 258C284 244 322 246 350 258L318 274 276 272Z"/>
+    <!-- mandíbula -->
+    <path fill="#7c828b" d="M206 222 238 252 282 270 330 268 372 244 382 258 366 288 322 302 254 302 208 282 190 250Z"/>
+    <path fill="#555a62" d="M190 250 208 282 254 302 322 302 366 288 322 290 262 286 222 262Z"/>
+    <!-- crânio: do plano mais escuro ao mais claro -->
+    <path fill="#9aa0a9" d="M188 118 258 106 302 114 326 128 354 124 384 140 400 168 396 200 386 212 342 206 294 216 246 238 212 236 186 212 172 172Z"/>
+    <path fill="#777d86" d="M172 172 232 162 256 190 246 238 212 236 186 212Z"/>
+    <path fill="#c3c8ce" d="M256 190 300 168 344 160 400 168 396 200 386 212 342 206 294 216 246 238Z"/>
+    <path fill="#eceef0" d="M188 118 258 106 302 114 326 128 354 124 384 140 400 168 344 160 306 146 240 148 172 172Z"/>
+    <path fill="#fff" d="M258 106 302 114 326 128 306 146 262 130Z"/>
+    <!-- chifre da frente -->
+    <path fill="url(#chifre)" d="M194 124C186 90 204 58 250 40 238 64 242 92 264 112 244 130 216 134 194 124Z"/>
+    <path fill="none" stroke="#2a2522" stroke-width="4" stroke-linecap="round" opacity=".7" d="M198 104c14 8 30 8 46-1M204 84c10 6 22 6 35 0"/>
+    <!-- sobrancelha e olho -->
+    <path fill="#0d0203" d="M232 148 306 146 316 158 288 176 254 174Z"/>
+    <path fill="#ff3b30" d="M256 160 300 154 284 170 264 169Z"/>
+    <path fill="#ffd9b0" d="M277 157 283 156 280 169 275 169Z"/>
+    <path fill="#b4bac1" d="M222 146 262 130 320 148 312 158 262 150Z"/>
+    <path fill="#22252a" d="M366 152 384 156 378 166 366 162Z"/>
+    <!-- cicatriz -->
+    <path fill="none" stroke="#8c101b" stroke-width="5" stroke-linecap="round" d="M322 168 338 200M336 164 350 194"/>
+    <!-- presas -->
+    <path fill="#f6f0e2" d="M390 208 380 240 370 210ZM366 209 354 234 346 207ZM340 206 328 236 318 211ZM314 212 302 236 294 216ZM290 217 280 238 270 226ZM266 229 260 246 250 236Z"/>
+    <path fill="#d9d0bc" d="M366 248 364 222 350 256ZM342 262 336 240 324 268ZM314 270 306 250 296 271ZM286 271 276 254 268 265Z"/>
+
+    </g>
+
+    <!-- divisão do escudo -->
+    <path fill="#08080a" d="M60 298H452V318H60Z"/><path fill="url(#aro)" d="M60 302H452V313H60Z"/>
+
+    <!-- TUBARÃO -->
+    <g transform="translate(32 30) scale(.9)">
+    <path fill="#6b7179" d="M104 376 150 350 212 338 240 336 284 316 280 344 326 354 354 364 404 326 384 372 400 420 350 392 296 398 120 388Z"/>
+    <path fill="#9aa0a9" d="M104 376 150 350 212 338 280 344 326 354 354 364 300 372 200 368 148 374Z"/>
+    <path fill="#e8ebed" d="M120 384 148 374 200 368 300 372 354 372 350 392 300 410 270 414 214 412 168 406 148 400 178 384Z"/>
+    <path fill="#565b63" d="M222 396 280 398 262 420 222 452 226 420Z"/>
+    <path fill="#1d0306" d="M112 382 182 382 160 400 138 396Z"/>
+    <path fill="#f6f0e2" d="M118 382 124 392 130 382ZM132 382 138 394 144 382ZM146 382 152 394 158 382ZM160 382 165 391 171 382Z"/>
+    <path fill="none" stroke="#3d4148" stroke-width="5" stroke-linecap="round" d="M206 362 200 388M220 361 215 390M234 361 230 391"/>
+    <path fill="#0d0203" d="M150 360 172 356 168 367 154 368Z"/><path fill="#ff3b30" d="M157 361 168 359 165 365 159 366Z"/>
+    </g>
+  </g>
 </svg>

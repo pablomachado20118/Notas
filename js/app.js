@@ -43,7 +43,7 @@ const TELAS = {
     aoMostrar: () => irParaBlocoAtual(),
   },
   modelos: {
-    titulo: 'Meus modelos',
+    titulo: 'Modelos',
     subtitulo: 'Dias típicos do seu cronograma',
     aba: 'checklist', // qual aba fica acesa na barra de baixo
     criar: () => criarModelos(),
@@ -152,7 +152,8 @@ async function mostrarTela(nome) {
   diaMostrado = hoje();
   document.body.dataset.tela = nome; // muda a cor de destaque (ver estilo.css)
   titulo.textContent = tela.titulo;
-  subtitulo.textContent = tela.subtitulo || formatarLonga(diaMostrado);
+  // "quarta, 9 de dezembro": sem o "-feira", a data cabe numa linha ao lado do brasão
+  subtitulo.textContent = tela.subtitulo || formatarLonga(diaMostrado).replace('-feira', '');
   for (const aba of document.querySelectorAll('.aba')) {
     aba.classList.toggle('ativa', aba.dataset.tela === (tela.aba || nome));
   }

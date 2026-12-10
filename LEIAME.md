@@ -72,7 +72,7 @@ eles ficam só no celular.
 
 1. Abra esse endereço no **Chrome**.
 2. Toque no menu **⋮** → **Instalar app** (ou **Adicionar à tela inicial**).
-3. Pronto: o ícone da lua aparece na tela inicial e o app abre em tela cheia, mesmo sem internet.
+3. Pronto: o ícone com o brasão aparece na tela inicial e o app abre em tela cheia, mesmo sem internet.
 
 > ⚠️ Os dados ficam ligados ao **endereço** do app. Se um dia você mudar o endereço
 > (renomear o repositório ou o usuário), o app novo começa vazio — use
@@ -97,11 +97,16 @@ eles ficam só no celular.
    Ajustes → Sobre. Se ainda aparecer o número antigo, a troca não tinha terminado:
    espere alguns segundos, feche e abra mais uma vez.
 
+Quando o **ícone** do app muda, o Android pode levar alguns dias para trocar o da tela
+inicial. É normal; não precisa fazer nada.
+
 Seus dados **não** são apagados ao atualizar. **Nunca desinstale o app para atualizar**:
 desinstalar apaga os dados.
 
 ### Versões
 
+- **1.6**: visual novo, sombrio e épico (preto, vermelho-sangue e metal), com textura de ferro,
+  fonte Cinzel nos títulos e brasão próprio no topo e no ícone. O app fica sempre escuro.
 - **1.5**: tela Hoje, com o resumo de tudo, que passa a ser a tela inicial. O Histórico foi
   para o topo, como um ícone de calendário.
 - **1.4**: cronograma na aba Checklist, com modelos de dia, blocos de horário, modelo por
@@ -150,7 +155,9 @@ Meu-diario/
 ├── index.html            ← a única página; o JavaScript troca as telas dentro dela
 ├── manifest.json         ← nome, ícone e cores (permite "instalar" no Android)
 ├── sw.js                 ← service worker: guarda os arquivos para funcionar offline
-├── css/estilo.css        ← todo o visual (cores claras/escuras, tamanhos)
+├── css/estilo.css        ← todo o visual (as cores ficam no começo, com nomes)
+├── fontes/               ← Cinzel, a fonte dos títulos, e a licença dela (OFL, livre)
+├── imagens/              ← textura de ferro do fundo
 ├── js/
 │   ├── app.js            ← ponto de partida: abas, inicialização, virada do dia
 │   ├── db.js             ← salvar e ler no IndexedDB
@@ -169,7 +176,7 @@ Meu-diario/
 │       ├── cronograma.js ← linha do tempo do dia
 │       ├── modelos.js    ← criar e editar os modelos do cronograma
 │       └── ajustes.js    ← cadastro de itens, hora da virada, backup
-└── icones/               ← ícone do app (SVG + PNG 192 e 512)
+└── icones/               ← brasão do app (SVG) e ícones do Android (PNG 192 e 512)
 ```
 
 ### Onde os dados ficam (IndexedDB, banco `meu-diario`)

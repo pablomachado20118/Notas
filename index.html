@@ -22,20 +22,22 @@
        (noindex) e não seguir os links dele (nofollow). -->
   <meta name="robots" content="noindex, nofollow">
 
-  <!-- Cor da barra de status do Android (uma para tema claro, outra para escuro) -->
-  <meta name="theme-color" content="#f6f4fb" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#16141d" media="(prefers-color-scheme: dark)">
+  <!-- Cor da barra de status do Android -->
+  <meta name="theme-color" content="#0c0c0e">
 
   <!-- Arquivo que descreve o app para o Android poder "instalar" -->
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icones/icone.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icones/icone-192.png">
 
+  <!-- "preload" pede a fonte dos títulos logo, para ela não aparecer atrasada -->
+  <link rel="preload" href="fontes/Cinzel.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-  <!-- Cabeçalho: nome da tela, data e botões de Histórico, Anotações e Ajustes -->
+  <!-- Cabeçalho: brasão, nome da tela, data e botões de Histórico, Anotações e Ajustes -->
   <header class="topo">
+    <img class="brasao" src="icones/icone.svg" alt="" width="44" height="44">
     <div class="topo-textos">
       <h1 id="titulo-tela">Meu Diário</h1>
       <p id="subtitulo-tela" class="topo-data"></p>
