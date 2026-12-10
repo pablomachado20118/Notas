@@ -51,6 +51,40 @@ export function abrirJanela(...conteudo) {
   return janela;
 }
 
+// Executa uma mudança no banco e avisa se algo der errado
+export async function tentar(operacao) {
+  try {
+    await operacao();
+    return true;
+  } catch (erro) {
+    console.error(erro);
+    avisar('Não foi possível salvar. Nada foi alterado.');
+    return false;
+  }
+}
+
+/*
+  Faz uma pergunta com vários botões e espera a resposta. Devolve o valor da
+  opção escolhida, ou null se a janela for fechada ou cancelada.
+*/
+export function perguntar({ titulo, texto, opcoes }) {
+  return new Promise(resolver => {
+    let resposta = null;
+    const janela = abrirJanela(
+      el('h2', {}, titulo),
+      el('p', {}, texto),
+      el('div', { class: 'dialog-opcoes' },
+        opcoes.map(o => el('button', {
+          class: `botao ${o.classe || ''}`,
+          onclick: () => { resposta = o.valor; janela.close(); },
+        }, o.rotulo)),
+        el('button', { class: 'botao discreto', autofocus: true, onclick: () => janela.close() }, 'Cancelar'),
+      ),
+    );
+    janela.addEventListener('close', () => resolver(resposta));
+  });
+}
+
 // Cria um ícone a partir de "caminhos" SVG
 export function icone(...caminhos) {
   const ns = 'http://www.w3.org/2000/svg';
@@ -78,6 +112,7 @@ export const ICONES = {
   mais: ['M12 5v14', 'M5 12h14'],
   menos: ['M5 12h14'],
   investir: ['m4 16 5-5 4 4 7-8', 'M15 7h5v5'],
+  duplicar: ['M9 9h11v11H9z', 'M5 15H4V4h11v1'],
   calendario: ['M4 6h16v14H4z', 'M4 10.5h16', 'M8 3.5v4', 'M16 3.5v4'],
   excluir: ['M4 7h16', 'M9 7V4h6v3', 'M6 7l1 13h10l1-13', 'M10 11v5', 'M14 11v5'],
 };

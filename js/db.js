@@ -1,7 +1,7 @@
 /*
   db.js — salvar e ler dados no IndexedDB (o banco de dados do navegador).
 
-  O banco "meu-diario" tem seis "gavetas" (no IndexedDB se chamam object stores):
+  O banco "meu-diario" tem sete "gavetas" (no IndexedDB se chamam object stores):
 
    • itens  → os itens do checklist que você cadastra uma vez
               { id, nome, tipo: 'simples' | 'contador', meta, ordem,
@@ -13,7 +13,8 @@
 
    • dias   → um registro por dia
               { data: 'AAAA-MM-DD', sonho: '...', meuDia: '...',
-                checklist: { [idDoItem]: { valor, meta } }, atualizadoEm }
+                checklist: { [idDoItem]: { valor, meta } }, atualizadoEm,
+                cronograma (opcional; explicado no começo do horarios.js) }
 
    • config → ajustes do app, ex.: { chave: 'horaVirada', valor: 4 }
 
@@ -25,6 +26,9 @@
 
    • categorias → categorias dos gastos (desde a versão 3)
               { id, nome, ordem }
+
+   • modelos → modelos de dia do cronograma (desde a versão 4)
+              o formato está explicado no começo do horarios.js
 
   O IndexedDB funciona com "eventos" (onsuccess, onerror). Para ficar
   mais simples de usar, as funções abaixo devolvem Promises, então nas
@@ -39,8 +43,9 @@ const NOME_BANCO = 'meu-diario';
     1 → itens, dias, config
     2 → + anotacoes
     3 → + lancamentos, categorias
+    4 → + modelos
 */
-const VERSAO_BANCO = 3;
+const VERSAO_BANCO = 4;
 
 const CATEGORIAS_INICIAIS = ['Comida', 'Transporte', 'Lazer', 'Contas', 'Saúde', 'Estudo', 'Outros'];
 
@@ -59,6 +64,7 @@ function abrirBanco() {
         if (!banco.objectStoreNames.contains('dias')) banco.createObjectStore('dias', { keyPath: 'data' });
         if (!banco.objectStoreNames.contains('config')) banco.createObjectStore('config', { keyPath: 'chave' });
         if (!banco.objectStoreNames.contains('anotacoes')) banco.createObjectStore('anotacoes', { keyPath: 'id' });
+        if (!banco.objectStoreNames.contains('modelos')) banco.createObjectStore('modelos', { keyPath: 'id' });
         if (!banco.objectStoreNames.contains('lancamentos')) {
           // Um "índice" é como o índice de um livro: acha os lançamentos de um
           // mês, ou as parcelas de uma compra, sem ler a gaveta inteira
@@ -387,6 +393,36 @@ export async function excluirCategoria(id, idDestino) {
   return esperarTransacao(transacao);
 }
 
+// ---------- Cronograma ----------
+
+export async function listarModelos() {
+  const modelos = await listar('modelos');
+  return modelos.sort((a, b) => a.ordem - b.ordem);
+}
+
+/*
+  Guarda e apaga modelos numa transação só. Se "ajustarDia" for passado, e o
+  dia "data" já tiver uma cópia do cronograma, ela é atualizada junto.
+*/
+export async function gravarModelos({ guardar: lista = [], apagar: ids = [], data, ajustarDia }) {
+  const banco = await abrirBanco();
+  const transacao = banco.transaction(['modelos', 'dias'], 'readwrite');
+  const modelos = transacao.objectStore('modelos');
+  ids.forEach(id => modelos.delete(id));
+  lista.forEach(modelo => modelos.put(modelo));
+  if (ajustarDia) {
+    const dias = transacao.objectStore('dias');
+    const leitura = dias.get(data);
+    leitura.onsuccess = () => {
+      const dia = leitura.result;
+      if (!dia?.cronograma?.blocos) return;
+      ajustarDia(dia);
+      dias.put(dia);
+    };
+  }
+  return esperarTransacao(transacao);
+}
+
 // ---------- Ajustes ----------
 
 export async function pegarConfig(chave, valorPadrao) {
@@ -400,7 +436,7 @@ export function guardarConfig(chave, valor) {
 
 // ---------- Backup ----------
 
-const GAVETAS = ['itens', 'dias', 'config', 'anotacoes', 'lancamentos', 'categorias'];
+const GAVETAS = ['itens', 'dias', 'config', 'anotacoes', 'lancamentos', 'categorias', 'modelos'];
 
 // Lê tudo do banco (para exportar): { itens: [...], dias: [...], ... }
 export async function lerTudo() {
@@ -411,7 +447,7 @@ export async function lerTudo() {
 // Apaga tudo e grava os dados recebidos (para importar).
 // Usa uma única transação: se der erro no meio, nada é alterado.
 // Uma gaveta que não veio nos dados (ex.: backup antigo, de antes das
-// anotações ou das finanças existirem) não é tocada.
+// anotações, das finanças ou do cronograma existirem) não é tocada.
 export async function substituirTudo(dados) {
   const nomes = GAVETAS.filter(nome => dados[nome]);
   const banco = await abrirBanco();

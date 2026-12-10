@@ -102,6 +102,9 @@ desinstalar apaga os dados.
 
 ### Versões
 
+- **1.4**: cronograma na aba Checklist, com modelos de dia, blocos de horário, modelo por
+  dia da semana e troca só de um dia. O banco de dados passou para a versão 4 (só
+  ganhou uma gaveta nova).
 - **1.3**: área Finanças (ganhos, gastos, investimentos, parcelas do cartão, categorias e
   resumo do mês). Sonho e Meu dia agora ficam juntos na aba Diário. O banco de dados
   passou para a versão 3 (só ganhou duas gavetas novas).
@@ -153,12 +156,15 @@ Meu-diario/
 │   ├── ui.js             ← ferramentas de tela: criar elementos, avisos, vibração
 │   ├── backup.js         ← exportar e importar JSON
 │   ├── dinheiro.js       ← regras das finanças: centavos, parcelas e somas
+│   ├── horarios.js       ← regras do cronograma: blocos, modelo do dia, bloco atual
 │   └── telas/
 │       ├── texto.js      ← editor do Sonho e do Meu dia (salva sozinho)
 │       ├── checklist.js  ← itens do dia (marcar e contador)
 │       ├── historico.js  ← calendário + dia escolhido
 │       ├── anotacoes.js  ← anotações rápidas e itens com data marcada
 │       ├── financas.js   ← resumo do mês, lançamentos e categorias
+│       ├── cronograma.js ← linha do tempo do dia
+│       ├── modelos.js    ← criar e editar os modelos do cronograma
 │       └── ajustes.js    ← cadastro de itens, hora da virada, backup
 └── icones/               ← ícone do app (SVG + PNG 192 e 512)
 ```
@@ -172,6 +178,7 @@ Meu-diario/
 | `anotacoes` | Anotações rápidas pendentes | `{ texto: "ver a prova", criadaEm: "..." }` |
 | `lancamentos` | Ganhos, gastos e investimentos | `{ tipo: "gasto", centavos: 1250, data: "2026-12-09", pagamento: "pix" }` |
 | `categorias` | Categorias dos gastos | `{ nome: "Comida", ordem: 0 }` |
+| `modelos` | Modelos de dia do cronograma | `{ nome: "Dia de semana", dias: [1,2,3,4,5], blocos: [...] }` |
 | `config` | Ajustes | `{ chave: "horaVirada", valor: 4 }` |
 
 - **O checklist "zera" todo dia** porque as marcações ficam no registro *do dia*;
@@ -188,6 +195,8 @@ Meu-diario/
 - **Dinheiro é guardado em centavos**, como número inteiro: R$ 12,50 vira `1250`.
 - **Cada parcela do cartão é um lançamento próprio**, no mês em que ela cai. O código em
   `compra` liga as parcelas da mesma compra.
+- **O cronograma do passado não muda**: ao marcar um bloco, o dia guarda uma cópia dos
+  blocos (campo `cronograma`). Editar ou excluir o modelo depois só vale de hoje em diante.
 - **O app abre na tela da hora**: de manhã e à noite no Diário, e no resto do dia no
   Checklist.
 

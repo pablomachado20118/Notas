@@ -16,6 +16,7 @@ import {
 } from '../datas.js';
 import { criarEditorTexto, salvarPendentes } from './texto.js';
 import { criarChecklist, itensDoDia, metaNoDia } from './checklist.js';
+import { criarCronogramaDoDia } from './cronograma.js';
 
 // Lembra o mês e o dia escolhidos enquanto o app está aberto
 let estado = null;
@@ -105,9 +106,10 @@ export async function criarHistorico() {
     const ehHoje = data === hoje();
     const aoMudar = () => desenharCalendario(); // atualiza as bolinhas
 
-    const [sonho, checklist, meuDia] = await Promise.all([
+    const [sonho, checklist, cronograma, meuDia] = await Promise.all([
       criarEditorTexto({ data, campo: 'sonho', placeholder: 'Nenhum sonho registrado.', aoSalvar: aoMudar }),
       criarChecklist({ data, compacto: true, aoMudar }),
+      criarCronogramaDoDia({ data }), // null se o dia não tem cronograma
       criarEditorTexto({ data, campo: 'meuDia', placeholder: 'Nada escrito sobre este dia.', aoSalvar: aoMudar }),
     ]);
 
@@ -117,6 +119,7 @@ export async function criarHistorico() {
       !ehHoje && el('p', {}, el('button', { class: 'botao secundario', onclick: voltarParaHoje }, 'Voltar para hoje')),
       el('section', { class: 'secao-dia sonho' }, el('h3', {}, 'Sonho'), sonho),
       el('section', { class: 'secao-dia checklist' }, el('h3', {}, 'Checklist'), checklist),
+      cronograma && el('section', { class: 'secao-dia cronograma' }, el('h3', {}, 'Cronograma'), cronograma),
       el('section', { class: 'secao-dia meudia' }, el('h3', {}, 'Meu dia'), meuDia),
     );
   }

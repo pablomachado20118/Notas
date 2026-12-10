@@ -16,6 +16,8 @@ import { pegarConfig } from './db.js';
 import { el } from './ui.js';
 import { criarEditorTexto, salvarPendentes } from './telas/texto.js';
 import { criarChecklist } from './telas/checklist.js';
+import { criarCronograma, reiniciarCronograma } from './telas/cronograma.js';
+import { criarModelos } from './telas/modelos.js';
 import { criarHistorico, reiniciarHistorico } from './telas/historico.js';
 import { criarAjustes } from './telas/ajustes.js';
 import { criarFinancas, reiniciarFinancas } from './telas/financas.js';
@@ -33,7 +35,14 @@ const TELAS = {
   },
   checklist: {
     titulo: 'Checklist',
-    criar: () => criarChecklist({ data: hoje() }),
+    criar: () => criarAreaChecklist(),
+    aoMostrar: () => irParaBlocoAtual(),
+  },
+  modelos: {
+    titulo: 'Meus modelos',
+    subtitulo: 'Dias típicos do seu cronograma',
+    aba: 'checklist', // qual aba fica acesa na barra de baixo
+    criar: () => criarModelos(),
   },
   financas: {
     titulo: 'Finanças',
@@ -70,6 +79,36 @@ async function criarDiario() {
   );
 }
 
+// Tela Checklist: duas partes, escolhidas pelos botões do topo
+const PARTES_CHECKLIST = {
+  itens: { nome: 'Itens', criar: () => criarChecklist({ data: hoje() }) },
+  cronograma: { nome: 'Cronograma', criar: () => criarCronograma() },
+};
+let parteChecklist = 'itens'; // lembra a última enquanto o app está aberto
+
+async function criarAreaChecklist() {
+  const corpo = el('div');
+  const botoes = Object.entries(PARTES_CHECKLIST).map(([parte, { nome }]) =>
+    el('button', { onclick: () => mostrarParte(parte), 'data-parte': parte }, nome));
+
+  async function mostrarParte(parte) {
+    parteChecklist = parte;
+    for (const botao of botoes) botao.setAttribute('aria-pressed', String(botao.dataset.parte === parte));
+    const elemento = await PARTES_CHECKLIST[parte].criar();
+    if (parte !== parteChecklist) return; // tocou na outra enquanto esta carregava
+    corpo.replaceChildren(elemento);
+    if (corpo.isConnected) irParaBlocoAtual();
+  }
+
+  await mostrarParte(parteChecklist);
+  return el('div', {}, el('div', { class: 'partes' }, botoes), corpo);
+}
+
+// Rola a tela até o bloco que está acontecendo agora (ou a linha "Agora livre")
+function irParaBlocoAtual() {
+  conteudo.querySelector('.bloco.atual, .agora-livre')?.scrollIntoView({ block: 'center' });
+}
+
 const conteudo = document.getElementById('conteudo');
 const titulo = document.getElementById('titulo-tela');
 const subtitulo = document.getElementById('subtitulo-tela');
@@ -90,7 +129,7 @@ async function mostrarTela(nome) {
   titulo.textContent = tela.titulo;
   subtitulo.textContent = tela.subtitulo || formatarLonga(diaMostrado);
   for (const aba of document.querySelectorAll('.aba')) {
-    aba.classList.toggle('ativa', aba.dataset.tela === nome);
+    aba.classList.toggle('ativa', aba.dataset.tela === (tela.aba || nome));
   }
   atualizarContador();
 
@@ -181,6 +220,7 @@ function verificarVirada() {
   if (document.querySelector('dialog[open]')) return; // nem quem está preenchendo uma janela
   reiniciarHistorico();
   reiniciarFinancas();
+  reiniciarCronograma();
   mostrarTela(telaAtual);
 }
 

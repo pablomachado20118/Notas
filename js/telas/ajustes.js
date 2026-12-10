@@ -179,8 +179,11 @@ export async function criarAjustes() {
           ? '• Backup antigo, sem anotações: as atuais serão mantidas\n'
           : `• ${resumo.anotacoes} anotação(ões) pendente(s)\n`) +
         (resumo.lancamentos === undefined
-          ? '• Backup antigo, sem finanças: as atuais serão mantidas\n\n'
-          : `• ${resumo.lancamentos} lançamento(s) de finanças\n\n`) +
+          ? '• Backup antigo, sem finanças: as atuais serão mantidas\n'
+          : `• ${resumo.lancamentos} lançamento(s) de finanças\n`) +
+        (resumo.modelos === undefined
+          ? '• Backup antigo, sem cronograma: os modelos atuais serão mantidos\n\n'
+          : `• ${resumo.modelos} modelo(s) de cronograma\n\n`) +
         `ATENÇÃO: isso SUBSTITUI os dados atuais deste aparelho. ` +
         `Se estiver em dúvida, cancele e exporte um backup antes.`,
       );

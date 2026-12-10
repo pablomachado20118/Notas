@@ -12,7 +12,7 @@
                          Fica aqui para você não perder de vista os itens
                          futuros e os que ficaram atrasados.
 */
-import { el, preencher, abrirJanela, icone, ICONES, avisar, vibrar } from '../ui.js';
+import { el, preencher, abrirJanela, tentar, icone, ICONES, avisar, vibrar } from '../ui.js';
 import {
   novoId, listarAnotacoes, guardarAnotacao, apagarAnotacao, mandarAnotacaoParaDia,
   devolverParaAnotacoes, mudarDataDoItem, listarItensComData, guardarItem, excluirItemComHistorico,
@@ -33,18 +33,6 @@ let redesenharTela = null;
 async function mudou({ checklist = false } = {}) {
   window.dispatchEvent(new CustomEvent('anotacoes-mudaram', { detail: { checklist } }));
   if (redesenharTela) await redesenharTela();
-}
-
-// Executa uma mudança no banco e mostra um aviso se algo der errado
-async function tentar(operacao) {
-  try {
-    await operacao();
-    return true;
-  } catch (erro) {
-    console.error(erro);
-    avisar('Não foi possível salvar. Tente de novo.');
-    return false;
-  }
 }
 
 // O número mostrado no topo: pendentes + itens atrasados

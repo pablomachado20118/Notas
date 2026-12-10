@@ -4,7 +4,7 @@
   As contas (somas, parcelas, centavos) ficam no dinheiro.js, e a gravação
   fica no db.js. Aqui cuidamos só do que aparece na tela.
 */
-import { el, preencher, abrirJanela, icone, ICONES, avisar } from '../ui.js';
+import { el, preencher, abrirJanela, perguntar, tentar, icone, ICONES, avisar } from '../ui.js';
 import {
   novoId, listarLancamentosDoMes, listarLancamentosDepoisDoMes, listarParcelasDaCompra, gravarLancamentos,
   listarCategorias, guardarCategoria, excluirCategoria, contarGastosDaCategoria,
@@ -42,40 +42,6 @@ function escreverDia(data) {
   return formatarLonga(data);
 }
 const plural = (quantidade, um, varios) => `${quantidade} ${quantidade === 1 ? um : varios}`;
-
-// Executa uma mudança no banco e avisa se algo der errado
-async function tentar(operacao) {
-  try {
-    await operacao();
-    return true;
-  } catch (erro) {
-    console.error(erro);
-    avisar('Não foi possível salvar. Nada foi alterado.');
-    return false;
-  }
-}
-
-/*
-  Faz uma pergunta com vários botões e espera a resposta. Devolve o valor da
-  opção escolhida, ou null se a janela for fechada ou cancelada.
-*/
-function perguntar({ titulo, texto, opcoes }) {
-  return new Promise(resolver => {
-    let resposta = null;
-    const janela = abrirJanela(
-      el('h2', {}, titulo),
-      el('p', {}, texto),
-      el('div', { class: 'dialog-opcoes' },
-        opcoes.map(o => el('button', {
-          class: `botao ${o.classe || ''}`,
-          onclick: () => { resposta = o.valor; janela.close(); },
-        }, o.rotulo)),
-        el('button', { class: 'botao discreto', autofocus: true, onclick: () => janela.close() }, 'Cancelar'),
-      ),
-    );
-    janela.addEventListener('close', () => resolver(resposta));
-  });
-}
 
 // ================= A tela =================
 export async function criarFinancas() {
