@@ -2,15 +2,16 @@
   ajustes.js — cadastrar itens do checklist, escolher a hora em que o dia
   vira e fazer backup (exportar/importar).
 */
-import { el, preencher, icone, ICONES, avisar } from '../ui.js';
+import { el, preencher, perguntar, icone, ICONES, avisar } from '../ui.js';
 import {
   listarItens, guardarItem, novoId, pegarConfig, guardarConfig,
   contarDiasMarcados, excluirItemMantendoHistorico, excluirItemComHistorico,
 } from '../db.js';
 import { hoje, definirHoraVirada, obterHoraVirada } from '../datas.js';
 import {
-  exportarBaixando, exportarCompartilhando, podeCompartilhar, lerArquivoDeBackup, aplicarBackup,
+  exportarBaixando, exportarCompartilhando, podeCompartilhar, calcularTamanhos, lerArquivoDeBackup, aplicarBackup,
 } from '../backup.js';
+import { escreverTamanho } from './fundos.js';
 
 // Pergunta a versão ao service worker (o número só fica escrito no sw.js).
 // Se ele não responder em 1 segundo, seguimos sem mostrar a versão.
@@ -31,6 +32,28 @@ function descreverData(iso) {
   const dias = Math.floor((Date.now() - data.getTime()) / 86400000);
   const quando = dias <= 0 ? 'hoje' : dias === 1 ? 'ontem' : `há ${dias} dias`;
   return `${quando} (${data.toLocaleDateString('pt-BR')})`;
+}
+
+// Uma linha da confirmação de importar. O que não veio no backup é mantido.
+const linhaDoResumo = (quantos, nome, assunto) =>
+  quantos === undefined ? `• Sem ${assunto}: o que está no aparelho continua\n` : `• ${quantos} ${nome}\n`;
+
+/*
+  Se houver imagens de fundo, pergunta se elas entram no backup. Devolve as
+  opções para exportar, ou null se você cancelar.
+*/
+async function perguntarSobreImagens() {
+  const { quantas, sem, com } = await calcularTamanhos();
+  if (quantas === 0) return { comImagens: false };
+  const resposta = await perguntar({
+    titulo: 'Incluir as imagens de fundo?',
+    texto: 'Seus textos, checklist, finanças e todo o resto entram nas duas opções.',
+    opcoes: [
+      { rotulo: `Com as imagens (${escreverTamanho(com)})`, valor: 'com' },
+      { rotulo: `Sem as imagens (${escreverTamanho(sem)})`, valor: 'sem', classe: 'secundario' },
+    ],
+  });
+  return resposta && { comImagens: resposta === 'com' };
 }
 
 export async function criarAjustes() {
@@ -99,6 +122,17 @@ export async function criarAjustes() {
     );
   }
 
+  // ================= Personalizar =================
+  const atalho = (tela, nome, detalhe) => el('button', { class: 'linha-ajuste atalho', onclick: () => { location.hash = '#' + tela; } },
+    el('span', { class: 'item-nome' }, nome, el('small', {}, detalhe)), icone(...ICONES.direita));
+  const secaoPersonalizar = el('section', { class: 'secao-ajustes' },
+    el('h2', {}, 'Personalizar'),
+    el('div', { class: 'lista-ajustes' },
+      atalho('frases', 'Frases do dia', 'Uma por dia na tela Hoje'),
+      atalho('fundos', 'Imagens de fundo', 'Uma foto sua em cada tela'),
+    ),
+  );
+
   // ================= Hora em que o dia vira =================
   const seletorHora = el('select', {
     onchange: async () => {
@@ -140,7 +174,9 @@ export async function criarAjustes() {
 
   async function baixar() {
     try {
-      const nome = await exportarBaixando();
+      const opcoes = await perguntarSobreImagens();
+      if (!opcoes) return;
+      const nome = await exportarBaixando(opcoes);
       avisar(`Backup salvo: ${nome}`);
       await atualizarInfoBackup();
     } catch (erro) {
@@ -151,7 +187,9 @@ export async function criarAjustes() {
 
   async function compartilhar() {
     try {
-      await exportarCompartilhando();
+      const opcoes = await perguntarSobreImagens();
+      if (!opcoes) return;
+      await exportarCompartilhando(opcoes);
       avisar('Backup enviado');
       await atualizarInfoBackup();
     } catch (erro) {
@@ -175,15 +213,11 @@ export async function criarAjustes() {
       const ok = confirm(
         `Importar este backup?\n\n` +
         `• Feito em: ${quando}\n• ${resumo.dias} dia(s) registrados\n• ${resumo.itens} item(ns) de checklist\n` +
-        (resumo.anotacoes === undefined
-          ? '• Backup antigo, sem anotações: as atuais serão mantidas\n'
-          : `• ${resumo.anotacoes} anotação(ões) pendente(s)\n`) +
-        (resumo.lancamentos === undefined
-          ? '• Backup antigo, sem finanças: as atuais serão mantidas\n'
-          : `• ${resumo.lancamentos} lançamento(s) de finanças\n`) +
-        (resumo.modelos === undefined
-          ? '• Backup antigo, sem cronograma: os modelos atuais serão mantidos\n\n'
-          : `• ${resumo.modelos} modelo(s) de cronograma\n\n`) +
+        linhaDoResumo(resumo.anotacoes, 'anotação(ões) pendente(s)', 'anotações') +
+        linhaDoResumo(resumo.lancamentos, 'lançamento(s) de finanças', 'finanças') +
+        linhaDoResumo(resumo.modelos, 'modelo(s) de cronograma', 'modelos de cronograma') +
+        linhaDoResumo(resumo.frases, 'frase(s)', 'frases') +
+        linhaDoResumo(resumo.fundos, 'imagem(ns) de fundo', 'imagens de fundo') + '\n' +
         `ATENÇÃO: isso SUBSTITUI os dados atuais deste aparelho. ` +
         `Se estiver em dúvida, cancele e exporte um backup antes.`,
       );
@@ -220,7 +254,7 @@ export async function criarAjustes() {
   const secaoSobre = el('section', { class: 'secao-ajustes' }, el('h2', {}, 'Sobre'), textoSobre);
 
   await Promise.all([desenharItens(), atualizarInfoBackup(), atualizarInfoArmazenamento(), atualizarSobre()]);
-  raiz.append(secaoItens, secaoDia, secaoBackup, secaoSobre);
+  raiz.append(secaoItens, secaoPersonalizar, secaoDia, secaoBackup, secaoSobre);
   return raiz;
 }
 

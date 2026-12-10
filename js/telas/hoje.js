@@ -2,7 +2,8 @@
   hoje.js — a tela inicial: um resumo de tudo, em cards. Cada card leva para
   a tela completa.
 
-  Esta tela só LÊ os dados; nada é gravado aqui. As contas vêm das mesmas
+  Esta tela só LÊ os seus dados (a única coisa que ela anota é qual frase saiu
+  hoje). As contas vêm das mesmas
   funções usadas nas outras telas, para os números nunca discordarem.
 */
 import { el, preencher, icone, ICONES } from '../ui.js';
@@ -12,6 +13,7 @@ import { escreverDuracao } from '../horarios.js';
 import { formatarReais, somar, resumir } from '../dinheiro.js';
 import { progressoDoChecklist } from './checklist.js';
 import { situacaoAgora } from './cronograma.js';
+import { fraseDoDia } from './frases.js';
 
 const QUANTAS_ANOTACOES = 3;
 
@@ -31,13 +33,16 @@ export async function criarHoje(abrir) {
 
   async function desenhar() {
     const data = hoje();
-    const [dia, itens, anotacoes, comData, lancamentos, agora] = await Promise.all([
+    const [dia, itens, anotacoes, comData, lancamentos, agora, frase] = await Promise.all([
       pegarDia(data), listarItens(), listarAnotacoes(), listarItensComData(),
-      listarLancamentosDoMes(data.slice(0, 7)), situacaoAgora(),
+      listarLancamentosDoMes(data.slice(0, 7)), situacaoAgora(), fraseDoDia(),
     ]);
     const atrasados = comData.filter(item => item.dataUnica < data).length;
 
     preencher(raiz,
+      frase && el('figure', { class: 'frase' },
+        el('blockquote', {}, frase.texto),
+        frase.autor && el('figcaption', {}, frase.autor)),
       cardAgora(agora, abrir),
       el('div', { class: 'dupla' },
         cardTexto({ titulo: 'Sonho', classe: 'sonho', texto: dia.sonho, abrir: escrever => abrir.diario('sonho', escrever) }),

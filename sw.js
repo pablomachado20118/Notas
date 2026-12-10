@@ -18,7 +18,7 @@
 
   Obs.: seus textos NÃO ficam aqui; eles ficam no IndexedDB.
 */
-const VERSAO = '1.6';
+const VERSAO = '1.7';
 const NOME_CACHE = `meu-diario-${VERSAO}`;
 
 const ARQUIVOS = [
@@ -35,6 +35,8 @@ const ARQUIVOS = [
   './js/backup.js',
   './js/dinheiro.js',
   './js/horarios.js',
+  './js/frases.js',
+  './js/fundo.js',
   './js/telas/hoje.js',
   './js/telas/texto.js',
   './js/telas/checklist.js',
@@ -44,6 +46,8 @@ const ARQUIVOS = [
   './js/telas/financas.js',
   './js/telas/cronograma.js',
   './js/telas/modelos.js',
+  './js/telas/fundos.js',
+  './js/telas/frases.js',
   './icones/icone.svg',
   './icones/icone-192.png',
   './icones/icone-512.png',

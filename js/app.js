@@ -22,6 +22,9 @@ import { criarModelos } from './telas/modelos.js';
 import { criarHistorico, reiniciarHistorico } from './telas/historico.js';
 import { criarAjustes } from './telas/ajustes.js';
 import { criarFinancas, reiniciarFinancas } from './telas/financas.js';
+import { criarFundos } from './telas/fundos.js';
+import { criarFrases } from './telas/frases.js';
+import { aplicarFundo } from './fundo.js';
 import { criarAnotacoes, abrirJanelaAnotacao, contarPendencias } from './telas/anotacoes.js';
 
 // ---------- As telas do app ----------
@@ -45,7 +48,7 @@ const TELAS = {
   modelos: {
     titulo: 'Modelos',
     subtitulo: 'Dias típicos do seu cronograma',
-    aba: 'checklist', // qual aba fica acesa na barra de baixo
+    pai: 'checklist', // a aba que fica acesa na barra de baixo
     criar: () => criarModelos(),
   },
   financas: {
@@ -55,7 +58,7 @@ const TELAS = {
   },
   historico: {
     titulo: 'Histórico',
-    subtitulo: 'Toque num dia para ver ou editar',
+    subtitulo: 'Toque num dia para ver',
     criar: () => criarHistorico(),
   },
   anotacoes: {
@@ -68,6 +71,9 @@ const TELAS = {
     subtitulo: 'Itens, backup e preferências',
     criar: () => criarAjustes(),
   },
+  // "pai" é a tela de onde estas são abertas; elas usam a imagem de fundo dela
+  frases: { titulo: 'Frases', subtitulo: 'Para ler na tela Hoje', pai: 'ajustes', criar: () => criarFrases() },
+  fundos: { titulo: 'Fundos', subtitulo: 'Uma foto por tela', pai: 'ajustes', criar: () => criarFundos() },
 };
 
 // Para onde os cards da tela Hoje levam. Mudar o "#" cria histórico, então o
@@ -155,9 +161,10 @@ async function mostrarTela(nome) {
   // "quarta, 9 de dezembro": sem o "-feira", a data cabe numa linha ao lado do brasão
   subtitulo.textContent = tela.subtitulo || formatarLonga(diaMostrado).replace('-feira', '');
   for (const aba of document.querySelectorAll('.aba')) {
-    aba.classList.toggle('ativa', aba.dataset.tela === (tela.aba || nome));
+    aba.classList.toggle('ativa', aba.dataset.tela === (tela.pai || nome));
   }
   atualizarContador();
+  aplicarFundo(tela.pai || nome).catch(erro => console.error('Imagem de fundo', erro));
 
   try {
     const elemento = await tela.criar();
@@ -207,7 +214,7 @@ function configurarNavegacao() {
   for (const nome of telasDoTopo) {
     document.getElementById(`botao-${nome}`).addEventListener('click', () => {
       const atual = telaDoEndereco();
-      if (atual === nome) history.back();
+      if (atual === nome || TELAS[atual]?.pai === nome) history.back();
       else if (telasDoTopo.includes(atual)) location.replace('#' + nome);
       else location.hash = '#' + nome;
     });

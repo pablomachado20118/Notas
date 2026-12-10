@@ -73,6 +73,28 @@ body {
   overscroll-behavior: none;
 }
 
+/* Imagem de fundo: fica atrás de tudo, com uma camada preta por cima. Os
+   valores --imagem e --escurecer são colocados pelo fundo.js */
+#fundo { position: fixed; inset: 0; z-index: -1; opacity: 0; transition: opacity .3s; }
+.com-fundo #fundo {
+  opacity: 1;
+  background: linear-gradient(rgba(6, 6, 8, var(--escurecer)), rgba(6, 6, 8, var(--escurecer))), var(--imagem) center / cover;
+}
+/* Com imagem, os cartões ficam um pouco transparentes para ela aparecer */
+.com-fundo { --chapa: linear-gradient(172deg, rgba(33, 33, 37, .76), rgba(20, 20, 23, .8)); }
+.com-fundo .abas, .com-fundo dialog { --chapa: linear-gradient(172deg, #212125, #161619 65%); }
+/* Textos que ficam direto sobre a imagem: letras mais claras e com sombra */
+.com-fundo .topo-data, .com-fundo .status-salvo, .com-fundo .nome-do-modelo, .com-fundo .dica-topo, .com-fundo .dia-detalhe > .dica,
+.com-fundo #conteudo .secao-ajustes > h2, .com-fundo #conteudo .secao-ajustes > .dica, .com-fundo .arquivados summary, .com-fundo .frase figcaption,
+.com-fundo #conteudo > div > .estado-vazio, .com-fundo .dia-financas > .linha-valor, .com-fundo .dia-financas > .linha-valor > span { color: #dcdad8; }
+.com-fundo .topo .botao-icone, .com-fundo .mes-topo, .com-fundo .mes-topo .botao-icone, .com-fundo .mes-topo h2, .com-fundo .dia-detalhe > h2 { color: #e2e5e9; }
+.com-fundo .agora-livre, .com-fundo .status-salvo .ok, .com-fundo .secao-dia.checklist h3 { color: #ffaaa2; }
+.com-fundo .secao-dia.sonho h3, .com-fundo .secao-dia.cronograma h3, .com-fundo .secao-dia.sonho .ok { color: #c9dbec; }
+.com-fundo .secao-dia.meudia h3, .com-fundo .secao-dia.meudia .ok { color: #ffc684; }
+.com-fundo .topo, .com-fundo h2, .com-fundo h3, .com-fundo .dica, .com-fundo .status-salvo,
+.com-fundo .nome-do-modelo, .com-fundo .agora-livre, .com-fundo .frase, .com-fundo .dia-financas > .linha-valor { text-shadow: 0 1px 4px #000; }
+.com-fundo .topo h1 { text-shadow: none; filter: drop-shadow(0 1px 3px #000); } /* letras em degradê não aceitam text-shadow */
+
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 
@@ -114,6 +136,8 @@ h1, h2, h3, .card-titulo { font-family: var(--fonte-titulo); color: var(--metal)
 .botao-icone:active { background: var(--borda); }
 body[data-tela="historico"] #botao-historico,
 body[data-tela="anotacoes"] #botao-anotacoes,
+body[data-tela="frases"] #botao-ajustes,
+body[data-tela="fundos"] #botao-ajustes,
 body[data-tela="ajustes"] #botao-ajustes { color: var(--destaque); background: color-mix(in srgb, var(--destaque) 14%, transparent); }
 
 .topo .botao-icone { flex: none; margin-left: -10px; } /* três botões cabem em telas pequenas */
@@ -218,7 +242,7 @@ body.teclado-aberto .abas { display: none; }
   padding: 18px;
   border: 1.5px solid var(--borda);
   border-radius: var(--raio);
-  background: var(--cartao);
+  background: var(--chapa);
   box-shadow: var(--sombra);
   font-family: var(--fonte-escrita);
   font-size: 1.1rem;
@@ -352,6 +376,19 @@ body.teclado-aberto .abas { display: none; }
 
 details.arquivados summary { padding: 8px 4px; color: var(--texto-suave); font-size: .9rem; cursor: pointer; }
 details.arquivados .lista-ajustes { margin-top: 6px; }
+
+.atalho { width: 100%; min-height: 60px; padding-right: 14px; text-align: left; }
+.atalho svg { flex: none; width: 20px; height: 20px; color: var(--texto-suave); }
+.dica-topo { margin: 0 4px 14px; }
+.lista-frases { margin-top: 14px; }
+.lista-frases .item-nome { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.lista-frases .botao-icone { flex: none; width: 46px; height: 46px; }
+.item-nome small.selo-hoje { color: var(--destaque); font-weight: 600; }
+.linha-fundo { gap: 10px; padding: 8px 10px; }
+.linha-fundo .item-nome { min-width: 0; }
+.linha-fundo .botao { flex: none; padding: 0 14px; }
+.linha-fundo .botao-icone { flex: none; width: 44px; height: 48px; margin: 0 -6px; }
+.miniatura { flex: none; width: 40px; height: 72px; object-fit: cover; border: 1px solid #55575e; border-radius: 6px; background: #08080a; }
 
 .botoes-linha { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .info-backup { margin: 0 0 12px; font-size: .92rem; }
@@ -526,6 +563,11 @@ details.arquivados .lista-ajustes { margin-top: 6px; }
 /* ---------- 4h. Hoje ---------- */
 .hoje { display: grid; gap: 12px; }
 .dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Frase do dia */
+.frase { margin: 4px 0 2px; padding: 4px 16px; border-left: 3px solid var(--cheio); }
+.frase blockquote { margin: 0; font-family: var(--fonte-escrita); font-style: italic; font-size: 1.08rem; line-height: 1.5; overflow-wrap: anywhere; white-space: pre-line; }
+.frase figcaption { margin-top: 4px; color: var(--texto-suave); font-size: .88rem; overflow-wrap: anywhere; }
 
 /* Cada card é um botão. Dentro usamos <span>, e cada um ocupa a linha toda */
 .card-hoje { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; padding: 14px 16px; text-align: left; }

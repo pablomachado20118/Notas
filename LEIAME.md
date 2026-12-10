@@ -105,6 +105,9 @@ desinstalar apaga os dados.
 
 ### Versões
 
+- **1.7**: imagem de fundo por tela e frases do dia (em Ajustes → Personalizar). Ao exportar o
+  backup, dá para escolher se as imagens entram. O banco de dados passou para a versão 5
+  (só ganhou duas gavetas novas).
 - **1.6**: visual novo, sombrio e épico (preto, vermelho-sangue e metal), com textura de ferro,
   fonte Cinzel nos títulos e brasão próprio no topo e no ícone. O app fica sempre escuro.
 - **1.5**: tela Hoje, com o resumo de tudo, que passa a ser a tela inicial. O Histórico foi
@@ -136,6 +139,9 @@ Por isso, de vez em quando vá em **Ajustes (⚙) → Backup → Exportar**. O a
 `diario-backup-AAAA-MM-DD.json` vai para a pasta *Downloads*. No Android também aparece
 **"Enviar backup para…"**, que permite salvar direto no Google Drive ou mandar por e-mail.
 
+Se você usa imagens de fundo, o app pergunta se elas entram no backup e mostra o tamanho
+de cada opção. Importar um backup sem imagens mantém as que estão no aparelho.
+
 O arquivo é texto comum: quem abrir consegue ler seu diário e suas finanças. Guarde
 num lugar só seu.
 
@@ -165,6 +171,8 @@ Meu-diario/
 │   ├── ui.js             ← ferramentas de tela: criar elementos, avisos, vibração
 │   ├── backup.js         ← exportar e importar JSON
 │   ├── dinheiro.js       ← regras das finanças: centavos, parcelas e somas
+│   ├── frases.js         ← regra que escolhe a frase de cada dia
+│   ├── fundo.js          ← prepara a foto escolhida e mostra como fundo
 │   ├── horarios.js       ← regras do cronograma: blocos, modelo do dia, bloco atual
 │   └── telas/
 │       ├── hoje.js       ← tela inicial: resumo de tudo em cards (só lê os dados)
@@ -175,6 +183,8 @@ Meu-diario/
 │       ├── financas.js   ← resumo do mês, lançamentos e categorias
 │       ├── cronograma.js ← linha do tempo do dia
 │       ├── modelos.js    ← criar e editar os modelos do cronograma
+│       ├── frases.js     ← cadastrar as frases do dia
+│       ├── fundos.js     ← escolher e remover as imagens de fundo
 │       └── ajustes.js    ← cadastro de itens, hora da virada, backup
 └── icones/               ← brasão do app (SVG) e ícones do Android (PNG 192 e 512)
 ```
@@ -189,6 +199,8 @@ Meu-diario/
 | `lancamentos` | Ganhos, gastos e investimentos | `{ tipo: "gasto", centavos: 1250, data: "2026-12-09", pagamento: "pix" }` |
 | `categorias` | Categorias dos gastos | `{ nome: "Comida", ordem: 0 }` |
 | `modelos` | Modelos de dia do cronograma | `{ nome: "Dia de semana", dias: [1,2,3,4,5], blocos: [...] }` |
+| `frases` | Frases do dia | `{ texto: "...", autor: "..." }` |
+| `fundos` | Imagens de fundo, uma por tela | `{ tela: "hoje", imagem: (arquivo), escurecer: 0.7 }` |
 | `config` | Ajustes | `{ chave: "horaVirada", valor: 4 }` |
 
 - **O checklist "zera" todo dia** porque as marcações ficam no registro *do dia*;

@@ -1,7 +1,7 @@
 /*
   db.js — salvar e ler dados no IndexedDB (o banco de dados do navegador).
 
-  O banco "meu-diario" tem sete "gavetas" (no IndexedDB se chamam object stores):
+  O banco "meu-diario" tem nove "gavetas" (no IndexedDB se chamam object stores):
 
    • itens  → os itens do checklist que você cadastra uma vez
               { id, nome, tipo: 'simples' | 'contador', meta, ordem,
@@ -30,6 +30,12 @@
    • modelos → modelos de dia do cronograma (desde a versão 4)
               o formato está explicado no começo do horarios.js
 
+   • frases → suas frases do dia (desde a versão 5)
+              { id, texto, autor, criadaEm }
+
+   • fundos → imagens de fundo, uma por tela (desde a versão 5)
+              o formato está explicado no começo do fundo.js
+
   O IndexedDB funciona com "eventos" (onsuccess, onerror). Para ficar
   mais simples de usar, as funções abaixo devolvem Promises, então nas
   outras partes do app basta escrever: const dia = await pegarDia(...)
@@ -44,8 +50,9 @@ const NOME_BANCO = 'meu-diario';
     2 → + anotacoes
     3 → + lancamentos, categorias
     4 → + modelos
+    5 → + frases, fundos
 */
-const VERSAO_BANCO = 4;
+const VERSAO_BANCO = 5;
 
 const CATEGORIAS_INICIAIS = ['Comida', 'Transporte', 'Lazer', 'Contas', 'Saúde', 'Estudo', 'Outros'];
 
@@ -65,6 +72,8 @@ function abrirBanco() {
         if (!banco.objectStoreNames.contains('config')) banco.createObjectStore('config', { keyPath: 'chave' });
         if (!banco.objectStoreNames.contains('anotacoes')) banco.createObjectStore('anotacoes', { keyPath: 'id' });
         if (!banco.objectStoreNames.contains('modelos')) banco.createObjectStore('modelos', { keyPath: 'id' });
+        if (!banco.objectStoreNames.contains('frases')) banco.createObjectStore('frases', { keyPath: 'id' });
+        if (!banco.objectStoreNames.contains('fundos')) banco.createObjectStore('fundos', { keyPath: 'tela' });
         if (!banco.objectStoreNames.contains('lancamentos')) {
           // Um "índice" é como o índice de um livro: acha os lançamentos de um
           // mês, ou as parcelas de uma compra, sem ler a gaveta inteira
@@ -423,6 +432,21 @@ export async function gravarModelos({ guardar: lista = [], apagar: ids = [], dat
   return esperarTransacao(transacao);
 }
 
+// ---------- Frases e imagens de fundo ----------
+
+// Da mais nova para a mais antiga
+export async function listarFrases() {
+  const frases = await listar('frases');
+  return frases.sort((a, b) => b.criadaEm.localeCompare(a.criadaEm));
+}
+export const guardarFrase = frase => guardar('frases', frase);
+export const apagarFrase = id => apagar('frases', id);
+
+export const listarFundos = () => listar('fundos');
+export const pegarFundo = tela => pegar('fundos', tela);
+export const guardarFundo = fundo => guardar('fundos', fundo);
+export const apagarFundo = tela => apagar('fundos', tela);
+
 // ---------- Ajustes ----------
 
 export async function pegarConfig(chave, valorPadrao) {
@@ -434,11 +458,27 @@ export function guardarConfig(chave, valor) {
   return guardar('config', { chave, valor });
 }
 
+// Lê um ajuste, muda e grava na mesma transação. Se "mudar" devolver o mesmo
+// valor que recebeu, nada é gravado.
+export async function atualizarConfig(chave, mudar) {
+  const banco = await abrirBanco();
+  const transacao = banco.transaction('config', 'readwrite');
+  const gaveta = transacao.objectStore('config');
+  const leitura = gaveta.get(chave);
+  leitura.onsuccess = () => {
+    const antes = leitura.result?.valor;
+    const depois = mudar(antes);
+    if (depois !== antes) gaveta.put({ chave, valor: depois });
+  };
+  return esperarTransacao(transacao);
+}
+
 // ---------- Backup ----------
 
-const GAVETAS = ['itens', 'dias', 'config', 'anotacoes', 'lancamentos', 'categorias', 'modelos'];
+const GAVETAS = ['itens', 'dias', 'config', 'anotacoes', 'lancamentos', 'categorias', 'modelos', 'frases'];
 
 // Lê tudo do banco (para exportar): { itens: [...], dias: [...], ... }
+// As imagens de fundo ficam de fora porque são pesadas; o backup.js cuida delas.
 export async function lerTudo() {
   const listas = await Promise.all(GAVETAS.map(nome => listar(nome)));
   return Object.fromEntries(GAVETAS.map((nome, i) => [nome, listas[i]]));
@@ -449,7 +489,7 @@ export async function lerTudo() {
 // Uma gaveta que não veio nos dados (ex.: backup antigo, de antes das
 // anotações, das finanças ou do cronograma existirem) não é tocada.
 export async function substituirTudo(dados) {
-  const nomes = GAVETAS.filter(nome => dados[nome]);
+  const nomes = [...GAVETAS, 'fundos'].filter(nome => dados[nome]);
   const banco = await abrirBanco();
   const transacao = banco.transaction(nomes, 'readwrite');
   try {
