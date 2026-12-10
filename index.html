@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   index.html — a ÚNICA página do app.
-  As telas (Diário, Checklist, Finanças, Histórico, Ajustes) não são páginas
+  As telas (Hoje, Diário, Checklist, Finanças, Histórico...) não são páginas
   separadas: o JavaScript troca o conteúdo da área <main> quando você toca
   numa aba. Por isso o app é rápido e funciona offline.
 -->
@@ -34,12 +34,15 @@
   <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-  <!-- Cabeçalho: nome da tela, data e botões de Anotações e Ajustes -->
+  <!-- Cabeçalho: nome da tela, data e botões de Histórico, Anotações e Ajustes -->
   <header class="topo">
     <div class="topo-textos">
       <h1 id="titulo-tela">Meu Diário</h1>
       <p id="subtitulo-tela" class="topo-data"></p>
     </div>
+    <button id="botao-historico" class="botao-icone" aria-label="Histórico">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>
+    </button>
     <button id="botao-anotacoes" class="botao-icone" aria-label="Anotações">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13 6.5 5h11L20 13v6H4z"/><path d="M4 13h4.5l1.5 3h4l1.5-3H20"/></svg>
       <span id="contador-anotacoes" class="contador-topo" hidden></span>
@@ -54,25 +57,25 @@
 
   <!-- Barra de abas no rodapé -->
   <nav class="abas" aria-label="Telas">
+    <button class="aba" data-tela="hoje">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 11 8.5-7 8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+      <span>Hoje</span>
+    </button>
     <button class="aba" data-tela="diario">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14c-3.5 0-6.5.5-8.5 2Z"/><path d="M12 6.5v14"/></svg>
       <span>Diário</span>
-    </button>
-    <button class="aba" data-tela="checklist">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5-6"/></svg>
-      <span>Checklist</span>
     </button>
     <!-- Botão flutuante: abre a janela de anotação rápida em qualquer tela -->
     <button id="botao-anotar" class="botao-anotar" aria-label="Nova anotação">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
     </button>
+    <button class="aba" data-tela="checklist">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="m8 12 3 3 5-6"/></svg>
+      <span>Checklist</span>
+    </button>
     <button class="aba" data-tela="financas">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 7.5V5a1.5 1.5 0 0 0-1.5-1.5H6a2.5 2.5 0 0 0 0 5h13A1.5 1.5 0 0 1 20.5 10v9a1.5 1.5 0 0 1-1.5 1.5H6A2.5 2.5 0 0 1 3.5 18V6"/><path d="M16.5 14.5h.01"/></svg>
       <span>Finanças</span>
-    </button>
-    <button class="aba" data-tela="historico">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17"/><path d="M8 3v4"/><path d="M16 3v4"/></svg>
-      <span>Histórico</span>
     </button>
   </nav>
 

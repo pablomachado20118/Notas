@@ -11,9 +11,10 @@
   O endereço guarda a tela atual depois do "#": ...index.html#checklist.
   Assim o botão "voltar" do Android funciona ao sair dos Ajustes.
 */
-import { hoje, formatarLonga, definirHoraVirada, obterHoraVirada } from './datas.js';
+import { hoje, ehNoite, formatarLonga, definirHoraVirada } from './datas.js';
 import { pegarConfig } from './db.js';
 import { el } from './ui.js';
+import { criarHoje, atualizarHoje } from './telas/hoje.js';
 import { criarEditorTexto, salvarPendentes } from './telas/texto.js';
 import { criarChecklist } from './telas/checklist.js';
 import { criarCronograma, reiniciarCronograma } from './telas/cronograma.js';
@@ -24,14 +25,17 @@ import { criarFinancas, reiniciarFinancas } from './telas/financas.js';
 import { criarAnotacoes, abrirJanelaAnotacao, contarPendencias } from './telas/anotacoes.js';
 
 // ---------- As telas do app ----------
+const TELA_INICIAL = 'hoje';
+
 const TELAS = {
+  hoje: {
+    titulo: 'Hoje',
+    criar: () => criarHoje(ABRIR),
+  },
   diario: {
     titulo: 'Diário',
     criar: () => criarDiario(),
-    // À noite, se o sonho for comprido, já desce até o "Meu dia"
-    aoMostrar: () => {
-      if (ehNoite()) conteudo.querySelector('.meudia').scrollIntoView({ block: 'nearest' });
-    },
+    aoMostrar: () => posicionarDiario(),
   },
   checklist: {
     titulo: 'Checklist',
@@ -46,7 +50,7 @@ const TELAS = {
   },
   financas: {
     titulo: 'Finanças',
-    subtitulo: 'Quanto entrou, saiu e foi investido',
+    subtitulo: 'Seu dinheiro, mês a mês',
     criar: () => criarFinancas(),
   },
   historico: {
@@ -65,6 +69,27 @@ const TELAS = {
     criar: () => criarAjustes(),
   },
 };
+
+// Para onde os cards da tela Hoje levam. Mudar o "#" cria histórico, então o
+// "voltar" do Android traz de volta para Hoje.
+const ABRIR = {
+  tela: nome => { location.hash = '#' + nome; },
+  checklist: parte => { parteChecklist = parte; location.hash = '#checklist'; },
+  diario: (secao, escrever) => { alvoDiario = { secao, escrever }; location.hash = '#diario'; },
+};
+
+// Quando o Diário é aberto por um card: qual parte mostrar ('sonho' ou
+// 'meudia') e se já é para colocar o cursor na caixa
+let alvoDiario = null;
+
+function posicionarDiario() {
+  // Sem card: à noite, se o sonho for comprido, já desce até o "Meu dia"
+  const { secao, escrever } = alvoDiario || { secao: ehNoite() ? 'meudia' : 'sonho', escrever: false };
+  alvoDiario = null;
+  const elemento = conteudo.querySelector(`.secao-dia.${secao}`);
+  elemento.scrollIntoView({ block: 'nearest' });
+  if (escrever) elemento.querySelector('textarea').focus();
+}
 
 // Tela Diário: o sonho em cima e o resumo do dia embaixo
 async function criarDiario() {
@@ -118,7 +143,7 @@ let diaMostrado = null;   // o "hoje" de quando a tela foi desenhada
 let contadorDesenhos = 0; // evita misturar telas se você tocar rápido em várias abas
 
 async function mostrarTela(nome) {
-  if (!TELAS[nome]) nome = telaInicial();
+  if (!TELAS[nome]) nome = TELA_INICIAL;
   const tela = TELAS[nome];
   const numero = ++contadorDesenhos;
 
@@ -159,19 +184,6 @@ async function atualizarContador() {
     quantas === 0 ? 'Anotações' : `Anotações, ${quantas} pendente${quantas === 1 ? '' : 's'}`);
 }
 
-// Qual tela abrir primeiro, conforme a hora:
-// de manhã e à noite → Diário, resto do dia → Checklist
-function telaInicial() {
-  const hora = new Date().getHours();
-  return hora < 12 || ehNoite() ? 'diario' : 'checklist';
-}
-
-// Das 18h até a hora em que o dia vira (ver Ajustes)
-function ehNoite() {
-  const hora = new Date().getHours();
-  return hora >= 18 || hora < obterHoraVirada();
-}
-
 function telaDoEndereco() {
   return location.hash.slice(1);
 }
@@ -188,9 +200,9 @@ function configurarNavegacao() {
     });
   }
 
-  // Anotações e Ajustes CRIAM histórico: o "voltar" do Android volta para a
-  // aba anterior. De uma para a outra, só trocamos (não empilha).
-  const telasDoTopo = ['anotacoes', 'ajustes'];
+  // Os botões do topo CRIAM histórico: o "voltar" do Android volta para a
+  // aba anterior. De um para o outro, só trocamos (não empilha).
+  const telasDoTopo = ['historico', 'anotacoes', 'ajustes'];
   for (const nome of telasDoTopo) {
     document.getElementById(`botao-${nome}`).addEventListener('click', () => {
       const atual = telaDoEndereco();
@@ -206,6 +218,7 @@ function configurarNavegacao() {
   // um item do checklist foi criado ou removido, a tela que mostra o checklist
   window.addEventListener('anotacoes-mudaram', evento => {
     atualizarContador();
+    if (telaAtual === 'hoje') atualizarHoje();
     if (evento.detail.checklist && ['checklist', 'historico'].includes(telaAtual)) mostrarTela(telaAtual);
   });
 
@@ -279,8 +292,8 @@ async function iniciar() {
     navigator.serviceWorker.register('./sw.js').catch(erro => console.warn('Service worker não registrado', erro));
   }
 
-  // Abre a tela do endereço, ou a tela da hora do dia
-  const nome = TELAS[telaDoEndereco()] ? telaDoEndereco() : telaInicial();
+  // Abre a tela do endereço ou, se não houver, a tela Hoje
+  const nome = TELAS[telaDoEndereco()] ? telaDoEndereco() : TELA_INICIAL;
   history.replaceState(null, '', '#' + nome);
   mostrarTela(nome);
 }

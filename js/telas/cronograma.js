@@ -152,21 +152,59 @@ function linhasDeHoje({ blocos, feitos, agora, virada, aoMarcar }) {
   });
 }
 
-// De manhã cedo, o "dormir" que começou ontem ainda está acontecendo. Ele
-// pertence a ontem, então a marcação também é salva em ontem.
-async function linhasDeOntem(agora, virada, aoMudar) {
+// De manhã cedo, o "dormir" que começou ontem ainda está acontecendo
+async function buscarSobras(agora, virada) {
   const ontem = somarDias(hoje(), -1);
   // Se ontem já tem a cópia guardada, usamos ela. Senão, olhamos para ontem como
   // se fosse hoje, para descobrir pelo modelo o que estava previsto.
   const referencia = (await carregar(ontem)).cronograma ? hoje() : ontem;
   const { modelos, cronograma } = await carregar(ontem, referencia);
   const sobras = cronograma ? sobrasDeOntem(cronograma.blocos, agora, virada) : [];
+  return { ontem, referencia, modelos, cronograma, sobras };
+}
+
+const minutosDaSobra = (bloco, agora, virada) => faixa(bloco, virada).fim - 24 * 60 - agora;
+
+/*
+  O que está acontecendo e o que vem depois, para a tela Hoje:
+    { temModelos, atuais: [{ bloco, faltam }], proximo: { bloco, em, amanha } | null }
+  Se não houver mais nada hoje, o próximo é o primeiro bloco de amanhã.
+*/
+export async function situacaoAgora() {
+  const virada = obterHoraVirada();
+  const agora = minutoAtual(virada);
+  const [{ modelos, cronograma }, { sobras }, amanha] = await Promise.all([
+    carregar(hoje()), buscarSobras(agora, virada), carregar(somarDias(hoje(), 1)),
+  ]);
+  const blocos = ordenarBlocos(cronograma?.blocos || [], virada);
+
+  const atuais = [
+    ...sobras.map(bloco => ({ bloco, faltam: minutosDaSobra(bloco, agora, virada) })),
+    ...blocos.filter(bloco => estaAcontecendo(bloco, agora, virada))
+      .map(bloco => ({ bloco, faltam: faixa(bloco, virada).fim - agora })),
+  ];
+
+  const deHoje = blocos.find(bloco => faixa(bloco, virada).inicio > agora);
+  const deAmanha = ordenarBlocos(amanha.cronograma?.blocos || [], virada)[0];
+  const bloco = deHoje || deAmanha;
+  let proximo = null;
+  if (bloco) {
+    const em = faixa(bloco, virada).inicio + (deHoje ? 0 : 24 * 60) - agora;
+    // "Amanhã" aqui é o do calendário: às 2h da manhã, as 7h já são hoje
+    proximo = { bloco, em, amanha: agora % (24 * 60) + em >= 24 * 60 };
+  }
+  return { temModelos: modelos.length > 0, atuais, proximo };
+}
+
+// As sobras pertencem a ontem, então a marcação também é salva em ontem
+async function linhasDeOntem(agora, virada, aoMudar) {
+  const { ontem, referencia, modelos, cronograma, sobras } = await buscarSobras(agora, virada);
   if (sobras.length === 0) return null;
   return el('div', { class: 'linha-do-tempo de-ontem' }, sobras.map(bloco => linhaDoBloco({
     bloco,
     atual: true,
     feito: Boolean(cronograma.feitos[bloco.id]),
-    situacao: `Desde ontem · faltam ${escreverDuracao(faixa(bloco, virada).fim - 24 * 60 - agora)}`,
+    situacao: `Desde ontem · faltam ${escreverDuracao(minutosDaSobra(bloco, agora, virada))}`,
     aoMarcar: async (idDoBloco, feito) => {
       await gravarMarcacao({ data: ontem, referencia, modelos, idDoBloco, feito });
       await aoMudar();

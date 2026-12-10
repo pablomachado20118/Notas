@@ -60,6 +60,7 @@ body[data-tela="diario"]    { --destaque: var(--roxo); }
 body[data-tela="checklist"],
 body[data-tela="modelos"]   { --destaque: var(--verde); }
 body[data-tela="financas"]  { --destaque: var(--petroleo); }
+body[data-tela="hoje"],
 body[data-tela="historico"],
 body[data-tela="anotacoes"],
 body[data-tela="ajustes"]   { --destaque: var(--anil); }
@@ -108,8 +109,11 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor;
   background: transparent; color: var(--texto-suave);
 }
 .botao-icone:active { background: var(--borda); }
+body[data-tela="historico"] #botao-historico,
 body[data-tela="anotacoes"] #botao-anotacoes,
 body[data-tela="ajustes"] #botao-ajustes { color: var(--destaque); background: color-mix(in srgb, var(--destaque) 14%, transparent); }
+
+.topo .botao-icone { flex: none; margin-left: -8px; } /* três botões cabem em telas pequenas */
 
 /* Número de pendências em cima do ícone de anotações */
 #botao-anotacoes { position: relative; }
@@ -526,6 +530,42 @@ details.arquivados .lista-ajustes { margin-top: 6px; }
 .escolher-cor input:focus-visible + span { outline: 3px solid var(--destaque); outline-offset: 2px; }
 .caixa-marcar { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-bottom: 8px; }
 .caixa-marcar input { flex: none; width: 22px; height: 22px; accent-color: var(--destaque); }
+
+/* ---------- 4h. Hoje ---------- */
+.hoje { display: grid; gap: 12px; }
+.dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Cada card é um botão. Dentro usamos <span>, e cada um ocupa a linha toda */
+.card-hoje { display: flex; flex-direction: column; gap: 8px; width: 100%; min-width: 0; padding: 14px 16px; text-align: left; }
+.card-hoje:active { background: color-mix(in srgb, var(--destaque) 8%, var(--cartao)); }
+.card-hoje.sonho { --destaque: var(--roxo); }
+.card-hoje.meudia { --destaque: var(--laranja); }
+.card-hoje.checklist, .card-hoje.agora { --destaque: var(--verde); }
+.card-hoje.financas { --destaque: var(--petroleo); }
+
+.card-titulo { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 650; color: var(--destaque); }
+.card-titulo svg { flex: none; width: 18px; height: 18px; color: var(--texto-suave); }
+.card-titulo strong { font-size: 1.25rem; line-height: 1; color: var(--texto); font-variant-numeric: tabular-nums; }
+.card-texto { color: var(--texto-suave); font-size: .92rem; }
+.card-trecho {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+  font-family: var(--fonte-escrita); font-size: .95rem; overflow-wrap: anywhere;
+}
+.card-escrito { margin-top: auto; color: var(--destaque); font-size: .85rem; font-weight: 600; }
+.card-acao {
+  margin-top: auto; padding: 9px; border-radius: 12px; text-align: center; font-weight: 650;
+  background: color-mix(in srgb, var(--destaque) 14%, transparent); color: var(--destaque);
+}
+.card-anotacao { padding-left: 12px; border-left: 3px solid var(--borda); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.card-alerta { color: var(--vermelho); font-size: .9rem; font-weight: 600; }
+.card-hoje .negativo { color: var(--vermelho); }
+.card-hoje .barra { display: block; }
+.card-hoje .linha-valor { padding: 1px 0; }
+.card-hoje .item-nome small { margin: 0; }
+
+/* À noite, com o "Meu dia" ainda vazio */
+.card-hoje.destacado { border: 2px solid var(--destaque); background: color-mix(in srgb, var(--destaque) 12%, var(--cartao)); }
+.card-hoje.destacado .card-acao { background: var(--destaque); color: var(--cartao); }
 
 /* ---------- 5. Aviso rápido e janelas ---------- */
 .aviso {

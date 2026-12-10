@@ -102,6 +102,8 @@ desinstalar apaga os dados.
 
 ### Versões
 
+- **1.5**: tela Hoje, com o resumo de tudo, que passa a ser a tela inicial. O Histórico foi
+  para o topo, como um ícone de calendário.
 - **1.4**: cronograma na aba Checklist, com modelos de dia, blocos de horário, modelo por
   dia da semana e troca só de um dia. O banco de dados passou para a versão 4 (só
   ganhou uma gaveta nova).
@@ -158,6 +160,7 @@ Meu-diario/
 │   ├── dinheiro.js       ← regras das finanças: centavos, parcelas e somas
 │   ├── horarios.js       ← regras do cronograma: blocos, modelo do dia, bloco atual
 │   └── telas/
+│       ├── hoje.js       ← tela inicial: resumo de tudo em cards (só lê os dados)
 │       ├── texto.js      ← editor do Sonho e do Meu dia (salva sozinho)
 │       ├── checklist.js  ← itens do dia (marcar e contador)
 │       ├── historico.js  ← calendário + dia escolhido
@@ -197,8 +200,8 @@ Meu-diario/
   `compra` liga as parcelas da mesma compra.
 - **O cronograma do passado não muda**: ao marcar um bloco, o dia guarda uma cópia dos
   blocos (campo `cronograma`). Editar ou excluir o modelo depois só vale de hoje em diante.
-- **O app abre na tela da hora**: de manhã e à noite no Diário, e no resto do dia no
-  Checklist.
+- **O app abre sempre na tela Hoje.** Ela usa as mesmas contas das outras telas, então os
+  números são sempre iguais.
 
 ### Para ver os dados no PC
 

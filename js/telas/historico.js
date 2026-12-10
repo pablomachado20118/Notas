@@ -15,7 +15,7 @@ import {
   hoje, paraChave, deChave, formatarLonga, nomeDoMes, diasNoMes, diaDaSemanaDoPrimeiro,
 } from '../datas.js';
 import { criarEditorTexto, salvarPendentes } from './texto.js';
-import { criarChecklist, itensDoDia, metaNoDia } from './checklist.js';
+import { criarChecklist, progressoDoChecklist } from './checklist.js';
 import { criarCronogramaDoDia } from './cronograma.js';
 
 // Lembra o mês e o dia escolhidos enquanto o app está aberto
@@ -31,13 +31,8 @@ function pontosDoDia(dia, itens, data) {
   const pontos = [];
   if (dia.sonho && dia.sonho.trim()) pontos.push('sonho');
 
-  const visiveis = itensDoDia(itens, dia, data);
-  const feitos = visiveis.filter(item => {
-    const registro = dia.checklist[item.id];
-    return registro && registro.valor >= metaNoDia(item, registro, data);
-  }).length;
-  const algumMarcado = visiveis.some(item => dia.checklist[item.id]?.valor > 0);
-  if (visiveis.length > 0 && feitos === visiveis.length) pontos.push('checklist');
+  const { feitos, total, algumMarcado } = progressoDoChecklist(itens, dia, data);
+  if (total > 0 && feitos === total) pontos.push('checklist');
   else if (algumMarcado) pontos.push('checklist parcial');
 
   if (dia.meuDia && dia.meuDia.trim()) pontos.push('meudia');

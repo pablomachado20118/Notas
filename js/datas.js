@@ -42,6 +42,12 @@ export function hoje() {
   return paraChave(agora);
 }
 
+// Das 18h até a hora em que o dia vira
+export function ehNoite() {
+  const hora = new Date().getHours();
+  return hora >= 18 || hora < horaVirada;
+}
+
 // Soma (ou subtrai, se negativo) dias a uma chave
 export function somarDias(chave, quantidade) {
   const data = deChave(chave);

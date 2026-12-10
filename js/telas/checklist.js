@@ -38,6 +38,16 @@ export function metaNoDia(item, registro, data) {
   return item.tipo === 'contador' ? item.meta : 1;
 }
 
+// Quantos itens de um dia foram feitos. Usado pela tela Hoje e pelo Histórico.
+export function progressoDoChecklist(itens, dia, data) {
+  const visiveis = itensDoDia(itens, dia, data);
+  const feitos = visiveis.filter(item => {
+    const registro = dia.checklist[item.id];
+    return registro && registro.valor >= metaNoDia(item, registro, data);
+  }).length;
+  return { feitos, total: visiveis.length, algumMarcado: visiveis.some(item => dia.checklist[item.id]?.valor > 0) };
+}
+
 /*
   Opções:
     data     → 'AAAA-MM-DD'
