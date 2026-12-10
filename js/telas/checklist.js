@@ -16,7 +16,8 @@ import { hoje } from '../datas.js';
 
 /*
   Quais itens aparecem num determinado dia?
-   • os que já existiam naquele dia e ainda não estavam arquivados;
+   • os que já existiam naquele dia e não estavam arquivados (nem pausados,
+     ou seja, arquivados e restaurados depois);
    • nos dias passados, também qualquer item que tenha sido marcado
      naquele dia (mesmo que hoje esteja arquivado);
    • os itens únicos (que vieram de uma anotação), só no dia deles.
@@ -26,7 +27,8 @@ export function itensDoDia(itens, dia, data) {
   const ehPassado = data < hoje();
   return itens.filter(item => {
     if (item.dataUnica) return item.dataUnica === data;
-    const existia = item.criadoEm <= data && (!item.arquivadoEm || data < item.arquivadoEm);
+    const pausado = item.pausas?.some(pausa => pausa.de <= data && data < pausa.ate);
+    const existia = item.criadoEm <= data && (!item.arquivadoEm || data < item.arquivadoEm) && !pausado;
     const registro = dia.checklist[item.id];
     return existia || (ehPassado && registro && registro.valor > 0);
   });

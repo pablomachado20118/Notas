@@ -8,6 +8,8 @@
                 criadoEm: 'AAAA-MM-DD', arquivadoEm: null | 'AAAA-MM-DD',
                 excluidoEm: 'AAAA-MM-DD' (só existe se você excluiu o item
                 mantendo o histórico; ver excluirItemMantendoHistorico),
+                pausas: [{ de, ate }] (só existe se o item já foi arquivado e
+                restaurado; são os períodos em que ele não valia),
                 dataUnica: 'AAAA-MM-DD' (só existe nos itens que vieram de uma
                 anotação e valem para um dia só) }
 

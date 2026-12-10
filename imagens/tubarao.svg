@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 224"><!-- Tubarão da tela Finanças. Desenho original do app. --><defs><linearGradient id="chifre" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#2a2522"/>
+<stop offset=".6" stop-color="#8d8070"/>
+<stop offset="1" stop-color="#f3ead8"/>
+</linearGradient></defs>
+<g fill="none" stroke="#5a8fca" stroke-width="3" stroke-linecap="round" opacity=".35"><path d="M300 190H420M340 206H400M20 40H90M8 56H56M330 20H372"/>
+</g><g fill="none" stroke="#9db4cc" stroke-width="2.5" opacity=".6"><circle cx="24" cy="84" r="5"/>
+<circle cx="12" cy="66" r="3"/>
+<circle cx="36" cy="66" r="3.5"/>
+</g><path fill="#3d4148" d="M262 140 318 136 300 176 284 170Z"/>
+<path fill="#1d0306" d="M52 112 134 112 132 150 84 146 66 134Z"/>
+<path fill="#a01522" d="M84 138 124 128 130 148 96 148Z"/>
+<path fill="#6b7179" d="M38 104 96 74 170 56 206 56 262 6 274 20 278 60 340 74 394 92 464 18 442 100 460 166 392 118 330 130 150 128 128 118 52 114Z"/>
+<path fill="#8f959e" d="M38 104 96 74 170 56 206 56 278 60 340 74 394 92 340 98 220 92 120 94Z"/>
+<path fill="#555a62" d="M206 56 262 6 274 20 278 60Z"/>
+<path fill="#7c828b" d="M262 6 274 20 278 60 262 59Z"/>
+<path fill="#7c828b" d="M394 92 464 18 442 100 412 100Z"/>
+<path fill="#555a62" d="M392 118 412 100 442 100 460 166Z"/>
+<path fill="#e8ebed" d="M52 114 128 118 150 112 220 110 340 112 392 108 392 118 330 136 250 154 180 160 136 152 134 124Z"/>
+<path fill="#c3c8ce" d="M134 124 136 152 180 160 250 154 330 136 392 118 320 126 220 136 160 136Z"/>
+<path fill="#c3c8ce" d="M66 136 84 148 136 152 134 140 100 142Z"/>
+<path fill="#4c5159" d="M172 132 236 136 216 172 160 216 168 172Z"/>
+<path fill="#7c828b" d="M172 132 196 134 180 176 160 216 168 172Z"/>
+<path fill="none" stroke="#3d4148" stroke-width="5" stroke-linecap="round" d="M152 88 146 124M166 87 161 126M180 86 176 128"/>
+<path fill="none" stroke="#b3141f" stroke-width="4" stroke-linecap="round" d="M232 74 250 94M246 72 262 90"/>
+<g transform="rotate(-14 68 128)"><circle cx="68" cy="128" r="25" fill="#8a5a12"/>
+<circle cx="66" cy="126" r="24" fill="#f0b429"/>
+<circle cx="66" cy="126" r="18.5" fill="none" stroke="#a8700f" stroke-width="3"/>
+<path fill="none" stroke="#8a5a12" stroke-width="4" stroke-linecap="round" d="M73 119C68 114 59 116 60 121 61 126 73 125 73 131 73 137 62 138 58 132M66 112V140"/>
+</g><path fill="#f6f0e2" d="M60 113 66 126 72 114ZM76 114 82 128 88 115ZM92 116 98 130 104 117ZM108 117 113 129 119 118Z"/>
+<path fill="#d9d0bc" d="M84 146 88 133 94 147ZM98 148 103 136 109 149ZM112 150 117 138 122 151Z"/>
+<path fill="#0d0203" d="M92 88 124 80 120 96 98 98Z"/>
+<path fill="#ff3b30" d="M101 91 118 85 115 94 104 96Z"/>
+<path fill="#8f959e" d="M86 84 126 72 130 80 94 90Z"/>
+</svg>

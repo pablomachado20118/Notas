@@ -105,6 +105,9 @@ desinstalar apaga os dados.
 
 ### Versões
 
+- **2.0**: nível de adaptação e mascotes. O carnotauro da tela Hoje muda com o checklist do dia,
+  e o tubarão fica nas Finanças. Correção: um item arquivado e depois restaurado não conta
+  mais como "não feito" nos dias em que esteve arquivado.
 - **1.7**: imagem de fundo por tela e frases do dia (em Ajustes → Personalizar). Ao exportar o
   backup, dá para escolher se as imagens entram. O banco de dados passou para a versão 5
   (só ganhou duas gavetas novas).
@@ -163,7 +166,7 @@ Meu-diario/
 ├── sw.js                 ← service worker: guarda os arquivos para funcionar offline
 ├── css/estilo.css        ← todo o visual (as cores ficam no começo, com nomes)
 ├── fontes/               ← Cinzel, a fonte dos títulos, e a licença dela (OFL, livre)
-├── imagens/              ← textura de ferro do fundo
+├── imagens/              ← textura de ferro do fundo e os mascotes (SVG)
 ├── js/
 │   ├── app.js            ← ponto de partida: abas, inicialização, virada do dia
 │   ├── db.js             ← salvar e ler no IndexedDB
@@ -173,6 +176,7 @@ Meu-diario/
 │   ├── dinheiro.js       ← regras das finanças: centavos, parcelas e somas
 │   ├── frases.js         ← regra que escolhe a frase de cada dia
 │   ├── fundo.js          ← prepara a foto escolhida e mostra como fundo
+│   ├── nivel.js          ← regras do nível de adaptação e das fases do carnotauro
 │   ├── horarios.js       ← regras do cronograma: blocos, modelo do dia, bloco atual
 │   └── telas/
 │       ├── hoje.js       ← tela inicial: resumo de tudo em cards (só lê os dados)
@@ -219,6 +223,10 @@ Meu-diario/
   `compra` liga as parcelas da mesma compra.
 - **O cronograma do passado não muda**: ao marcar um bloco, o dia guarda uma cópia dos
   blocos (campo `cronograma`). Editar ou excluir o modelo depois só vale de hoje em diante.
+- **O nível de adaptação** é recalculado do histórico, nada é guardado: dia com todos os itens
+  feitos vale +1 nível, dia falhado tira 30% de um nível, e dia sem itens não conta.
+- **O carnotauro** segue o checklist de hoje: filhote (0 a 33%), jovem (34 a 66%), adulto
+  (67 a 99%) e furioso (100%).
 - **O app abre sempre na tela Hoje.** Ela usa as mesmas contas das outras telas, então os
   números são sempre iguais.
 

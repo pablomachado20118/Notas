@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 350"><!-- Carnotauro furioso: checklist do dia completo. Desenho original do app. --><defs><linearGradient id="chifre" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#2a2522"/>
+<stop offset=".6" stop-color="#8d8070"/>
+<stop offset="1" stop-color="#f3ead8"/>
+</linearGradient><radialGradient id="aura"><stop offset="0" stop-color="#d4202e" stop-opacity=".62"/>
+<stop offset=".55" stop-color="#8c101b" stop-opacity=".3"/>
+<stop offset="1" stop-color="#8c101b" stop-opacity="0"/>
+</radialGradient></defs>
+<ellipse cx="240" cy="190" rx="236" ry="165" fill="url(#aura)"/>
+<ellipse cx="220" cy="338" rx="170" ry="9" fill="#000" opacity=".55"/>
+<circle cx="60" cy="60" r="3" fill="#ff7a3d"/>
+<circle cx="112" cy="40" r="4" fill="#ff3b30"/>
+<circle cx="170" cy="64" r="2.5" fill="#ffb37a"/>
+<circle cx="214" cy="30" r="3" fill="#ff3b30"/>
+<circle cx="262" cy="48" r="2.5" fill="#ff7a3d"/>
+<circle cx="450" cy="150" r="3" fill="#ff3b30"/>
+<circle cx="462" cy="206" r="4" fill="#ff7a3d"/>
+<circle cx="330" cy="236" r="3" fill="#ffb37a"/>
+<circle cx="34" cy="200" r="3.5" fill="#ff3b30"/>
+<circle cx="94" cy="232" r="2.5" fill="#ff7a3d"/>
+<circle cx="396" cy="280" r="3" fill="#ff3b30"/>
+<g transform="translate(14 23.6) scale(.93)"><path fill="#1d181b" d="M204 150 252 160 270 200 264 234 238 240 214 206Z"/>
+<path fill="#141013" d="M238 226 266 230 238 290 218 282Z"/>
+<path fill="#1d181b" d="M218 278 240 286 264 326 246 331Z"/>
+<path fill="#141013" d="M242 324 264 316 296 327 304 338 240 338Z"/>
+<path fill="#1d181b" d="M51 133 57 101 75 131Z"/>
+<path fill="#1d181b" d="M81 133 87 98 105 131Z"/>
+<path fill="#1d181b" d="M111 130 117 91 135 128Z"/>
+<path fill="#1d181b" d="M141 126 147 83 165 124Z"/>
+<path fill="#1d181b" d="M171 122 177 76 195 120Z"/>
+<path fill="#1d181b" d="M201 121 207 71 225 119Z"/>
+<path fill="#1d181b" d="M231 123 237 69 255 121Z"/>
+<path fill="#1d181b" d="M257 113 263 63 281 111Z"/>
+<path fill="#1d181b" d="M279 95 285 49 303 93Z"/>
+<path fill="#1d181b" d="M299 79 305 36 323 77Z"/>
+<path fill="#453c41" d="M156 120 104 126 54 126 8 104 48 146 104 170 158 194Z"/>
+<path fill="#6d6468" d="M156 120 104 126 54 126 8 104 60 136 110 144 158 150Z"/>
+<path fill="#2a2327" d="M48 146 104 170 158 194 158 176 106 158Z"/>
+<path fill="#453c41" d="M146 122 200 112 252 118 300 80 330 66 344 122 324 162 294 194 250 218 200 220 150 200Z"/>
+<path fill="#6d6468" d="M146 122 200 112 252 118 300 80 330 66 334 92 296 126 250 148 196 146 148 152Z"/>
+<path fill="#2a2327" d="M344 122 324 162 294 194 250 218 200 220 150 200 206 196 256 188 300 156Z"/>
+<path fill="#5e0a12" d="M72 126 80 126 84 146 76 144Z" opacity=".85"/>
+<path fill="#5e0a12" d="M102 126 112 125 116 152 106 150Z" opacity=".85"/>
+<path fill="#5e0a12" d="M132 123 143 122 148 160 136 156Z" opacity=".85"/>
+<path fill="#5e0a12" d="M188 114 200 112 204 150 192 148Z" opacity=".85"/>
+<path fill="#5e0a12" d="M222 115 234 116 234 156 224 156Z" opacity=".85"/>
+<path fill="#5e0a12" d="M262 112 272 104 280 142 270 146Z" opacity=".85"/>
+<path fill="#453c41" d="M146 142 208 136 236 188 230 242 200 250 162 216Z"/>
+<path fill="#6d6468" d="M146 142 208 136 226 170 190 182 158 178Z"/>
+<path fill="#2a2327" d="M162 216 200 250 230 242 206 222 180 198Z"/>
+<path fill="#2a2327" d="M198 232 230 238 182 298 160 286Z"/>
+<path fill="#453c41" d="M214 236 230 238 182 298 174 292Z"/>
+<path fill="#453c41" d="M160 284 183 291 206 328 186 333Z"/>
+<path fill="#6d6468" d="M182 326 206 318 242 327 250 338 180 338Z"/>
+<path fill="#e8dcc6" d="M236 327 258 334 240 338ZM220 330 234 338 216 338ZM292 328 312 335 296 338ZM276 330 288 338 272 338Z"/>
+<path fill="#2a2327" d="M286 176 304 170 314 192 304 204 292 196Z"/>
+<path fill="#e8dcc6" d="M304 202 314 210 306 196ZM298 202 304 214 302 200Z"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round"><g stroke="#ff2a20" stroke-width="7" opacity=".55"><path d="M30 118 70 134 92 130 128 146M166 132 186 150 178 168 200 182M222 128 246 146 238 164 262 172 280 158M300 100 312 120 304 138M170 196 190 206 186 222 206 230M196 262 184 278"/>
+</g><path stroke="#ffc08a" stroke-width="2.6" d="M30 118 70 134 92 130 128 146M166 132 186 150 178 168 200 182M222 128 246 146 238 164 262 172 280 158M300 100 312 120 304 138M170 196 190 206 186 222 206 230M196 262 184 278"/>
+</g><g transform="translate(228 -8) rotate(-9 90 80) scale(.56)"><g transform="translate(292 114) scale(1.22) translate(-292 -114)"><path fill="url(#chifre)" d="M268 112C266 88 282 66 318 56 308 74 308 94 318 114Z"/>
+</g><path fill="#1d0306" d="M222 226 392 200 378 262 300 282 232 262Z"/>
+<path fill="#d4202e" d="M252 258C284 244 322 246 350 258L318 274 276 272Z"/>
+<path fill="#3f363a" d="M206 222 238 252 282 270 330 268 372 244 382 258 366 288 322 302 254 302 208 282 190 250Z"/>
+<path fill="#261f22" d="M190 250 208 282 254 302 322 302 366 288 322 290 262 286 222 262Z"/>
+<path fill="#4d4449" d="M188 118 258 106 302 114 326 128 354 124 384 140 400 168 396 200 386 212 342 206 294 216 246 238 212 236 186 212 172 172Z"/>
+<path fill="#352d31" d="M172 172 232 162 256 190 246 238 212 236 186 212Z"/>
+<path fill="#645a5f" d="M256 190 300 168 344 160 400 168 396 200 386 212 342 206 294 216 246 238Z"/>
+<path fill="#8a8085" d="M188 118 258 106 302 114 326 128 354 124 384 140 400 168 344 160 306 146 240 148 172 172Z"/>
+<path fill="#b0a6aa" d="M258 106 302 114 326 128 306 146 262 130Z"/>
+<g transform="translate(229 120) scale(1.22) translate(-229 -120)"><path fill="url(#chifre)" d="M194 124C186 90 204 58 250 40 238 64 242 92 264 112 244 130 216 134 194 124Z"/>
+</g><path fill="#0d0203" d="M232 148 306 146 316 158 288 176 254 174Z"/>
+<path fill="#ffd23d" d="M256 160 300 154 284 170 264 169Z"/>
+<path fill="#ffe9c8" d="M277 157 283 156 280 169 275 169Z"/>
+<path fill="#645a5f" d="M222 146 262 130 320 148 312 158 262 150Z"/>
+<path fill="#22252a" d="M366 152 384 156 378 166 366 162Z"/>
+<path fill="none" stroke="#b3141f" stroke-width="6" stroke-linecap="round" d="M322 168 338 200M336 164 350 194"/>
+<path fill="#f6f0e2" d="M390 208 380 240 370 210ZM366 209 354 234 346 207ZM340 206 328 236 318 211ZM314 212 302 236 294 216ZM290 217 280 238 270 226ZM266 229 260 246 250 236Z"/>
+<path fill="#d9d0bc" d="M366 248 364 222 350 256ZM342 262 336 240 324 268ZM314 270 306 250 296 271ZM286 271 276 254 268 265Z"/>
+<path fill="#ff3b30" opacity=".8" d="M256 160C236 150 214 152 190 132 204 160 232 172 264 169Z"/>
+</g></g>
+</svg>

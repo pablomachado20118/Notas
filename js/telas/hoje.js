@@ -7,9 +7,10 @@
   funções usadas nas outras telas, para os números nunca discordarem.
 */
 import { el, preencher, icone, ICONES } from '../ui.js';
-import { pegarDia, listarItens, listarAnotacoes, listarItensComData, listarLancamentosDoMes } from '../db.js';
+import { listar, diaVazio, listarItens, listarAnotacoes, listarItensComData, listarLancamentosDoMes } from '../db.js';
 import { hoje, ehNoite } from '../datas.js';
 import { escreverDuracao } from '../horarios.js';
+import { calcularNivel, primeiroDia, faseDoCarnotauro } from '../nivel.js';
 import { formatarReais, somar, resumir } from '../dinheiro.js';
 import { progressoDoChecklist } from './checklist.js';
 import { situacaoAgora } from './cronograma.js';
@@ -33,10 +34,15 @@ export async function criarHoje(abrir) {
 
   async function desenhar() {
     const data = hoje();
-    const [dia, itens, anotacoes, comData, lancamentos, agora, frase] = await Promise.all([
-      pegarDia(data), listarItens(), listarAnotacoes(), listarItensComData(),
+    const [dias, itens, anotacoes, comData, lancamentos, agora, frase] = await Promise.all([
+      listar('dias'), listarItens(), listarAnotacoes(), listarItensComData(),
       listarLancamentosDoMes(data.slice(0, 7)), situacaoAgora(), fraseDoDia(),
     ]);
+    const diasPorData = new Map(dias.map(d => [d.data, d]));
+    const progresso = chave => progressoDoChecklist(itens, diasPorData.get(chave) || diaVazio(chave), chave);
+    const dia = diasPorData.get(data) || diaVazio(data);
+    const inicio = primeiroDia(itens);
+    const nivel = inicio && calcularNivel({ inicio, hoje: data, progresso });
     const atrasados = comData.filter(item => item.dataUnica < data).length;
 
     preencher(raiz,
@@ -48,7 +54,7 @@ export async function criarHoje(abrir) {
         cardTexto({ titulo: 'Sonho', classe: 'sonho', texto: dia.sonho, abrir: escrever => abrir.diario('sonho', escrever) }),
         cardTexto({ titulo: 'Meu dia', classe: 'meudia', texto: dia.meuDia, destacar: ehNoite(), abrir: escrever => abrir.diario('meudia', escrever) }),
       ),
-      cardChecklist(progressoDoChecklist(itens, dia, data), abrir),
+      cardChecklist(progresso(data), nivel, abrir),
       cardAnotacoes(anotacoes, atrasados, abrir),
       cardFinancas(lancamentos, data, abrir),
     );
@@ -114,15 +120,25 @@ function cardTexto({ titulo, classe, texto, destacar = false, abrir }) {
   );
 }
 
-function cardChecklist({ feitos, total }, abrir) {
+// O carnotauro muda com o checklist de hoje; o nível, com os dias cumpridos
+function cardChecklist({ feitos, total }, nivel, abrir) {
   const aoTocar = () => abrir.checklist('itens');
+  const linhaNivel = nivel && el('span', { class: 'card-nivel' },
+    el('span', { class: 'linha-valor' },
+      el('span', {}, 'Nível de adaptação', nivel.sequencia > 1 && ` · ${nivel.sequencia} dias seguidos`),
+      el('strong', {}, nivel.nivel)),
+    el('span', { class: 'barra barra-nivel' }, el('span', { style: `width:${nivel.parte}%` })),
+  );
   if (total === 0) {
     return card({ titulo: 'Checklist', classe: 'checklist', aoTocar },
-      el('span', { class: 'card-texto' }, 'Nenhum item para hoje.'));
+      el('span', { class: 'card-texto' }, 'Nenhum item para hoje.'), linhaNivel);
   }
+  const fase = faseDoCarnotauro(feitos, total);
   return card({ titulo: 'Checklist', classe: 'checklist', extra: `${feitos}/${total}`, aoTocar },
+    el('img', { class: `carnotauro ${fase.nome.toLowerCase()}`, src: fase.imagem, alt: `Carnotauro ${fase.nome.toLowerCase()}`, width: 480, height: 350 }),
     el('span', { class: 'barra' }, el('span', { style: `width:${feitos / total * 100}%` })),
-    feitos === total && el('span', { class: 'card-escrito' }, 'Tudo feito! 🎉'),
+    el('span', { class: 'card-escrito' }, feitos === total ? `${fase.nome}: tudo feito!` : fase.nome),
+    linhaNivel,
   );
 }
 

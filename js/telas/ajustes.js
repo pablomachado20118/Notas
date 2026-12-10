@@ -87,7 +87,10 @@ export async function criarAjustes() {
 
     async function restaurar(item) {
       const maiorOrdem = Math.max(-1, ...todos.map(i => i.ordem));
-      await guardarItem({ ...item, arquivadoEm: null, ordem: maiorOrdem + 1 });
+      // Guarda o período em que ficou arquivado. Sem isso, o app acharia que você
+      // deixou de fazer o item em todos esses dias, e o nível cairia.
+      const pausas = [...(item.pausas || []), { de: item.arquivadoEm, ate: hoje() }];
+      await guardarItem({ ...item, arquivadoEm: null, pausas, ordem: maiorOrdem + 1 });
       avisar('Item restaurado');
       await desenharItens();
     }

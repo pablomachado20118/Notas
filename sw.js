@@ -18,7 +18,7 @@
 
   Obs.: seus textos NÃO ficam aqui; eles ficam no IndexedDB.
 */
-const VERSAO = '1.7';
+const VERSAO = '2.0';
 const NOME_CACHE = `meu-diario-${VERSAO}`;
 
 const ARQUIVOS = [
@@ -28,6 +28,11 @@ const ARQUIVOS = [
   './css/estilo.css',
   './fontes/Cinzel.ttf',
   './imagens/ferro.webp',
+  './imagens/carnotauro-filhote.svg',
+  './imagens/carnotauro-jovem.svg',
+  './imagens/carnotauro-adulto.svg',
+  './imagens/carnotauro-furioso.svg',
+  './imagens/tubarao.svg',
   './js/app.js',
   './js/datas.js',
   './js/db.js',
@@ -36,6 +41,7 @@ const ARQUIVOS = [
   './js/dinheiro.js',
   './js/horarios.js',
   './js/frases.js',
+  './js/nivel.js',
   './js/fundo.js',
   './js/telas/hoje.js',
   './js/telas/texto.js',

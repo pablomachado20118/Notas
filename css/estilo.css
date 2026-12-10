@@ -436,6 +436,9 @@ details.arquivados .lista-ajustes { margin-top: 6px; }
 .saldo.negativo { color: var(--vermelho); }
 .total-comprometido { margin: 0; font-size: 1.4rem; font-weight: 700; }
 
+.saldo-topo { display: flex; justify-content: space-between; align-items: flex-end; margin-top: -4px; }
+.tubarao { width: 156px; height: auto; margin: 0 -4px -10px 0; animation: nadar 5s ease-in-out infinite; }
+
 /* Nome à esquerda, valor à direita */
 .linha-valor { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 5px 0; font-variant-numeric: tabular-nums; }
 .linha-valor > :first-child { color: var(--texto-suave); min-width: 0; overflow-wrap: anywhere; }
@@ -594,6 +597,19 @@ details.arquivados .lista-ajustes { margin-top: 6px; }
 .card-hoje .negativo { color: var(--vermelho); }
 .card-hoje .barra { display: block; }
 .card-hoje .linha-valor { padding: 1px 0; }
+
+.carnotauro { align-self: center; width: auto; height: 138px; transform-origin: 50% 96%; animation: respirar 3.6s ease-in-out infinite; }
+.carnotauro.furioso { animation-duration: 1.8s; } /* ofegante */
+.card-nivel { display: grid; gap: 6px; padding-top: 8px; border-top: 1px solid var(--borda); font-size: .92rem; }
+.card-nivel strong { font-size: 1.1rem; }
+.card-hoje .barra-nivel { height: 4px; }
+.barra-nivel > span { background: var(--metal); }
+
+/* Movimentos bem discretos dos mascotes */
+@keyframes respirar { 50% { transform: scale(1.012, 1.028); } }
+@keyframes nadar { 0%, 100% { transform: translateX(3px) rotate(-1.2deg); } 50% { transform: translateX(-5px) rotate(1.2deg); } }
+/* Quem desliga as animações no Android vê tudo parado */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 .card-hoje .item-nome small { margin: 0; }
 
 /* À noite, com o "Meu dia" ainda vazio */

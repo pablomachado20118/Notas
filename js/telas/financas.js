@@ -91,7 +91,9 @@ function cartaoResumo(lancamentos, ehMesAtual) {
   const total = resumir(lancamentos);
   const gastoHoje = somar(lancamentos.filter(l => l.data === hoje()), 'gasto');
   return el('div', { class: 'cartao cartao-financas' },
-    el('p', { class: 'rotulo' }, 'Saldo do mês'),
+    el('div', { class: 'saldo-topo' },
+      el('p', { class: 'rotulo' }, 'Saldo do mês'),
+      el('img', { class: 'tubarao', src: 'imagens/tubarao.svg', alt: '', width: 480, height: 224 })),
     el('p', { class: `saldo ${total.saldo < 0 ? 'negativo' : ''}` }, formatarReais(total.saldo)),
     linhaValor('Ganhei', total.ganho),
     linhaValor('Gastei', total.gasto),

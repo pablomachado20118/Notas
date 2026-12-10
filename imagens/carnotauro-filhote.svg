@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 350"><!-- Carnotauro filhote: 0 a 33% do checklist do dia. Desenho original do app. --><defs><linearGradient id="chifre" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#2a2522"/>
+<stop offset=".6" stop-color="#8d8070"/>
+<stop offset="1" stop-color="#f3ead8"/>
+</linearGradient></defs>
+<ellipse cx="236" cy="338" rx="92" ry="9" fill="#000" opacity=".55"/>
+<path fill="#e9dfcb" d="M306 338 312 306 326 316 338 298 350 314 364 304 372 338Z"/>
+<path fill="#c4b69c" d="M306 338 372 338 368 322 340 330 312 322Z"/>
+<path fill="#4a4f56" d="M234 298 258 296 264 318 284 327 288 338 238 338Z"/>
+<path fill="#9aa1a9" d="M166 260 180 298 142 304 112 288 92 258 128 276Z"/>
+<path fill="#c3c8cd" d="M166 260 170 276 130 282 92 258 128 272Z"/>
+<path fill="#9aa1a9" d="M186 218 242 236 266 262 258 298 214 312 174 298 158 262 170 230Z"/>
+<path fill="#e4e1da" d="M236 238 266 262 258 298 226 306 230 264Z"/>
+<path fill="#c3c8cd" d="M186 218 222 232 206 262 160 258 170 230Z"/>
+<path fill="#6e747c" d="M184 280 226 278 234 308 218 324 190 320Z"/>
+<path fill="#9aa1a9" d="M184 280 226 278 222 300 190 302Z"/>
+<path fill="#c3c8cd" d="M190 316 222 314 250 326 254 338 186 338Z"/>
+<path fill="#f3ead8" d="M246 327 262 335 248 338ZM230 330 240 338 226 338ZM280 328 296 335 282 338Z"/>
+<path fill="#8c101b" d="M172 232 182 224 190 246 178 250ZM160 258 170 252 180 270 166 276ZM134 278 144 276 150 296 140 296Z"/>
+<path fill="#9aa1a9" d="M246 252 266 258 272 274 260 276Z"/>
+<path fill="#4a4f56" d="M182 176 168 160 192 156ZM172 206 154 196 176 186Z"/>
+<path fill="url(#chifre)" d="M246 144C244 128 252 118 264 114 262 126 264 136 270 144Z"/>
+<path fill="#7c828b" d="M192 218 236 228 280 222 326 212 314 236 270 248 214 244Z"/>
+<path fill="#b4bac1" d="M172 198 186 160 220 140 264 140 294 156 322 170 336 196 326 214 280 222 236 228 196 224Z"/>
+<path fill="#8f959e" d="M172 198 186 160 222 178 232 228 196 224Z"/>
+<path fill="#eceef0" d="M186 160 220 140 264 140 294 156 322 170 272 174 222 178Z"/>
+<path fill="url(#chifre)" d="M208 148C204 128 212 114 232 106 228 122 230 134 240 144 230 152 216 154Z"/>
+<ellipse cx="258" cy="188" rx="20" ry="22" fill="#0d0203"/>
+<ellipse cx="261" cy="189" rx="14" ry="17" fill="#e0343f"/>
+<ellipse cx="264" cy="190" rx="6" ry="12" fill="#0d0203"/>
+<circle cx="254" cy="180" r="6" fill="#fff"/>
+<circle cx="268" cy="199" r="3" fill="#fff" opacity=".8"/>
+<path fill="#d5d9dd" d="M232 166 262 160 286 170 284 177 260 169 236 175Z"/>
+<path fill="#22252a" d="M314 182 324 186 320 192 313 189Z"/>
+<path fill="#f6f0e2" d="M306 216 301 230 294 218ZM286 221 282 232 276 222Z"/>
+</svg>
